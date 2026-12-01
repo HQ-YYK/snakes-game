@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>欢乐蛇梯棋 · 双人分奖竞技</title>
-  <!-- 必须引入 lafish 红包站官方 SDK -->
+  <title>欢乐蛇梯棋 · 三档自选分奖竞技</title>
   <script src="https://hb.lafi.sh/sdk/v1.js"></script>
   <style>
     :root {
@@ -110,7 +109,7 @@
     .cell-badge {
       font-size: 20px;
       line-height: 1;
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
       border-radius: 8px;
       padding: 1px 3px;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.14);
@@ -159,6 +158,7 @@
     .pawn.hop { transform: translate(-50%, -82%) scale(1.28); }
     .pawn.p1 { background: radial-gradient(circle at 30% 30%, #58d68d, #1e8449); }
     .pawn.p2 { background: radial-gradient(circle at 30% 30%, #f5b041, #d35400); }
+    .pawn.frozen { filter: grayscale(0.45); border-color: #ff4757; box-shadow: 0 0 14px #ff4757; }
 
     .dice-spotlight {
       position: absolute;
@@ -189,6 +189,11 @@
       color: #d63031;
     }
     .big-dice.spin { animation: bigDiceSpin 0.16s infinite alternate; }
+    .big-dice.six-glow {
+      border-color: #f1c40f;
+      box-shadow: 0 0 32px #ffd32a, 0 10px 0 var(--wood-dark);
+      transform: scale(1.12);
+    }
     @keyframes bigDiceSpin {
       0% { transform: rotate(-16deg) scale(0.95); }
       100% { transform: rotate(16deg) scale(1.12); }
@@ -234,18 +239,20 @@
     }
     .fx-banner.bomb-style { background: linear-gradient(135deg, #c0392b, #8e1b11); border-color: #ffbe76; }
     .fx-banner.reward-style { background: linear-gradient(135deg, #d35400, #f39c12); border-color: #fff200; }
+    .fx-banner.bonus-style { background: linear-gradient(135deg, #e67e22, #f1c40f); color: #3d2208; border-color: #fff; }
+    .fx-banner.mud-style { background: linear-gradient(135deg, #5f27cd, #341f97); border-color: #c8d6e5; }
     .fx-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 
     .side-panel {
       background: var(--cream);
       border: 3px solid var(--wood-dark);
       border-radius: 24px;
-      padding: 18px;
+      padding: 16px;
       box-shadow: 0 10px 0 var(--wood-dark), 0 18px 36px rgba(60, 35, 10, 0.22);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
     }
 
     .top-bar {
@@ -253,10 +260,10 @@
       justify-content: space-between;
       align-items: center;
       border-bottom: 2px dashed #dcc39a;
-      padding-bottom: 10px;
+      padding-bottom: 8px;
     }
     .game-title {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 900;
       color: #6b3e14;
       display: flex;
@@ -276,8 +283,8 @@
       background: var(--panel-bg);
       border: 2px solid var(--wood-main);
       border-radius: 10px;
-      padding: 5px 10px;
-      font-size: 13px;
+      padding: 4px 9px;
+      font-size: 12px;
       cursor: pointer;
       color: var(--wood-dark);
       font-weight: 800;
@@ -287,7 +294,7 @@
       background: linear-gradient(135deg, #ff7675, #d63031);
       color: #fff;
       border-radius: 14px;
-      padding: 11px 14px;
+      padding: 10px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -295,14 +302,38 @@
       box-shadow: 0 3px 0 var(--wood-dark);
     }
     .pool-banner span { font-size: 13px; opacity: 0.95; }
-    .pool-banner strong { font-size: 18px; font-weight: 900; }
+    .pool-banner strong { font-size: 17px; font-weight: 900; }
 
-    .player-list { display: flex; flex-direction: column; gap: 10px; }
+    .diff-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .diff-card {
+      background: var(--panel-bg);
+      border: 2.5px solid #cbb082;
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .diff-card.selected {
+      background: #fff3cd;
+      border-color: #e67e22;
+      box-shadow: 0 3px 8px rgba(230, 126, 34, 0.25);
+      transform: translateY(-2px);
+    }
+    .diff-card .d-title { font-size: 13px; font-weight: 900; color: #5c3a18; }
+    .diff-card .d-mult { font-size: 11px; font-weight: 800; color: #d63031; margin-top: 2px; }
+    .diff-card .d-desc { font-size: 10px; color: #7a5c3c; margin-top: 2px; line-height: 1.25; }
+
+    .player-list { display: flex; flex-direction: column; gap: 8px; }
     .p-box {
       background: var(--panel-bg);
       border: 2.5px solid #cbb082;
       border-radius: 14px;
-      padding: 10px 12px;
+      padding: 9px 12px;
       transition: all 0.25s;
     }
     .p-box.turn {
@@ -342,14 +373,14 @@
       justify-content: space-between;
       font-size: 13px;
       color: #7a5c3c;
-      margin-top: 6px;
+      margin-top: 5px;
     }
 
     .split-box {
       background: #fdf6e9;
       border: 2px solid #e0c89e;
       border-radius: 12px;
-      padding: 9px 11px;
+      padding: 8px 11px;
     }
     .split-head {
       display: flex;
@@ -360,7 +391,7 @@
       margin-bottom: 5px;
     }
     .split-track {
-      height: 10px;
+      height: 9px;
       background: #e67e22;
       border-radius: 99px;
       overflow: hidden;
@@ -368,16 +399,16 @@
     }
     .split-fill { height: 100%; background: #2ecc71; transition: width 0.4s ease; }
 
-    .action-zone { display: flex; flex-direction: column; gap: 10px; }
+    .action-zone { display: flex; flex-direction: column; gap: 9px; }
     .log-box {
       background: #fff;
       border: 2px solid #d8be92;
       border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 13px;
+      padding: 9px 11px;
+      font-size: 12.5px;
       color: #5c3a18;
-      line-height: 1.5;
-      min-height: 58px;
+      line-height: 1.45;
+      min-height: 56px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -385,10 +416,10 @@
       font-weight: 700;
     }
 
-    .dice-row { display: flex; align-items: center; gap: 12px; }
+    .dice-row { display: flex; align-items: center; gap: 10px; }
     .dice-cube {
-      width: 60px;
-      height: 60px;
+      width: 56px;
+      height: 56px;
       background: linear-gradient(145deg, #ffffff, #f2e6d0);
       border: 3px solid var(--wood-dark);
       border-radius: 16px;
@@ -396,18 +427,18 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 32px;
+      font-size: 30px;
       color: #d63031;
       flex-shrink: 0;
     }
 
-    .btn-stack { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+    .btn-stack { flex: 1; display: flex; flex-direction: column; gap: 7px; }
     .btn {
       width: 100%;
       border: 2.5px solid var(--wood-dark);
       border-radius: 14px;
-      padding: 14px 16px;
-      font-size: 16px;
+      padding: 12px 12px;
+      font-size: 15px;
       font-weight: 900;
       cursor: pointer;
       box-shadow: 0 4px 0 var(--wood-dark);
@@ -417,17 +448,22 @@
     .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--wood-dark); }
     .btn:disabled { opacity: 0.52; cursor: not-allowed; }
     .btn-green { background: linear-gradient(180deg, #3ee082, #27ae60); color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,0.25); }
+    .btn-gold { background: linear-gradient(180deg, #ffeaa7, #f1c40f); color: #4a2c0a; animation: pulseGold 1.2s infinite alternate; }
+    @keyframes pulseGold {
+      from { box-shadow: 0 4px 0 var(--wood-dark), 0 0 6px #f1c40f; }
+      to { box-shadow: 0 4px 0 var(--wood-dark), 0 0 18px #f39c12; }
+    }
     .btn-orange { background: linear-gradient(180deg, #f7b046, #e67e22); color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,0.25); }
     .btn-red { background: linear-gradient(180deg, #ff6b6b, #d63031); color: #fff; }
 
     .rule-tips {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 5px 8px;
-      font-size: 12px;
+      gap: 4px 8px;
+      font-size: 11.5px;
       color: #7a5c3c;
       background: #f9f1e2;
-      padding: 9px 10px;
+      padding: 8px 10px;
       border-radius: 10px;
       font-weight: 600;
     }
@@ -465,8 +501,8 @@
       <div class="board-inner" id="board-inner">
         <div class="grid" id="grid"></div>
         <svg id="svg-layer" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
-        <div class="pawn p1" id="pawn-me" style="left:5%;top:95%;">1P</div>
-        <div class="pawn p2" id="pawn-opp" style="left:7%;top:95%;display:none;">2P</div>
+        <div class="pawn p1" id="pawn-me" style="left:5%;top:95%;">我</div>
+        <div class="pawn p2" id="pawn-opp" style="left:7%;top:95%;display:none;">敌</div>
 
         <canvas id="fx-canvas" width="600" height="600"></canvas>
 
@@ -486,36 +522,54 @@
           <button class="sound-btn" id="sound-toggle" type="button">🔊 音效开</button>
         </div>
 
-        <div class="pool-banner" style="margin-top:12px;">
-          <span>本桌分奖池额度</span>
-          <strong id="pool-val">等待匹配</strong>
+        <div class="pool-banner" style="margin-top:10px;">
+          <span id="pool-label">本桌分奖池额度</span>
+          <strong id="pool-val">自选难度后分配</strong>
         </div>
 
-        <div class="player-list" style="margin-top:12px;">
+        <div class="diff-selector" id="diff-selector" style="margin-top:10px;">
+          <div class="diff-card" data-diff="easy" onclick="selectDiff('easy')">
+            <div class="d-title">🟢 简单</div>
+            <div class="d-mult">0.6x 奖池</div>
+            <div class="d-desc">超100即过·无雷<br>短蛇多梯 +30冲线</div>
+          </div>
+          <div class="diff-card selected" data-diff="normal" onclick="selectDiff('normal')">
+            <div class="d-title">🟡 中等</div>
+            <div class="d-mult">1.0x 奖池</div>
+            <div class="d-desc">超100即过·1颗雷<br>经典蛇梯 +50冲线</div>
+          </div>
+          <div class="diff-card" data-diff="hard" onclick="selectDiff('hard')">
+            <div class="d-title">🔴 困难</div>
+            <div class="d-mult">1.5x 奖池</div>
+            <div class="d-desc">精准踩100·2颗雷<br>多长蛇 +80冲线</div>
+          </div>
+        </div>
+
+        <div class="player-list" style="margin-top:10px;">
           <div class="p-box turn" id="box-me">
             <div class="p-header">
-              <span><i class="badge-dot" style="background:#2ecc71"></i><span id="me-name">我 (1P)</span></span>
+              <span><i class="badge-dot" style="background:#2ecc71"></i><span id="me-name">我 (绿方)</span></span>
               <span class="turn-tag">行动中</span>
             </div>
             <div class="p-meta">
-              <span>当前位置：第 <b id="me-pos">1</b> 格</span>
+              <span>位置：第 <b id="me-pos">1</b> 格 <b id="me-skip" style="color:#d63031"></b></span>
               <span>积分：<b id="me-score">20</b> 分</span>
             </div>
           </div>
 
           <div class="p-box" id="box-opp">
             <div class="p-header">
-              <span><i class="badge-dot" style="background:#e67e22"></i><span id="opp-name">等待对手 (2P)</span></span>
+              <span><i class="badge-dot" style="background:#e67e22"></i><span id="opp-name">等待对手 (橙方)</span></span>
               <span class="turn-tag">行动中</span>
             </div>
             <div class="p-meta">
-              <span>当前位置：第 <b id="opp-pos">1</b> 格</span>
+              <span>位置：第 <b id="opp-pos">1</b> 格 <b id="opp-skip" style="color:#d63031"></b></span>
               <span>积分：<b id="opp-score">20</b> 分</span>
             </div>
           </div>
         </div>
 
-        <div class="split-box" style="margin-top:12px;">
+        <div class="split-box" style="margin-top:10px;">
           <div class="split-head">
             <span id="ratio-txt">我的积分占比：50%</span>
             <span id="reward-txt">预计分得：--</span>
@@ -527,30 +581,29 @@
       </div>
 
       <div class="action-zone">
-        <div class="log-box" id="log-text">点击右侧「开始游戏」加入双人匹配队列！</div>
+        <div class="log-box" id="log-text">请选择上方【简 / 中 / 难】档位，点击「开始游戏」同池匹配！</div>
 
         <div class="dice-row">
           <div class="dice-cube" id="dice-cube">🎲</div>
           <div class="btn-stack" id="btn-area">
-            <button class="btn btn-green" id="btn-start" type="button">🚀 开始游戏</button>
+            <button class="btn btn-green" id="btn-start" type="button">🚀 开始游戏 (中等)</button>
           </div>
         </div>
 
         <div class="rule-tips">
+          <span>🎲 掷出6点：连投一次</span>
           <span>🪜 梯子：爬升 +25分</span>
           <span>🐍 小蛇：滑落 -15分</span>
-          <span>🎁 宝箱：奖励 +30分</span>
-          <span>💣 隐藏炸弹：退12格 -25分</span>
+          <span>💣 隐藏炸弹：停2局 -25分</span>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 2分钟超时询问弹窗 -->
   <div class="modal-mask" id="ai-modal">
     <div class="modal-box">
       <h3>🤖 已等待满 2 分钟</h3>
-      <p>暂时还没有其他真人玩家加入排队，是否愿意召唤「聪明小机器人」陪你开战？你也可以选择继续等待真人。</p>
+      <p>当前难度池暂时还没有其他真人玩家加入，是否召唤同难度的「聪明小机器人」开战？</p>
       <div class="modal-btns">
         <button class="btn btn-orange" id="btn-keep-wait" type="button">继续等待</button>
         <button class="btn btn-green" id="btn-vs-ai" type="button">和 AI 对战</button>
@@ -559,14 +612,23 @@
   </div>
 
   <script>
-    const BOARD_CFG = {
+    const PREVIEW_BOARD = {
+      difficulty: "normal",
+      diffLabel: "🟡 中等",
+      exact100: false,
       ladders: { 4: 25, 13: 46, 22: 58, 33: 67, 42: 79, 54: 88, 71: 92 },
       snakes: { 27: 7, 39: 16, 51: 29, 64: 36, 76: 45, 89: 53, 97: 62 },
       chests: [9, 19, 31, 48, 61, 74, 85],
-      muds: [15, 35, 56, 78, 91]
+      muds: [15, 35, 56, 78, 91],
+      explodedBombs: []
     };
 
+    const DIFF_NAMES = { easy: "🟢 简单", normal: "🟡 中等", hard: "🔴 困难" };
     const DICE_ICONS = ["🎲", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+
+    let selectedDiff = "normal";
+    let currentBoard = PREVIEW_BOARD;
+    let boardSig = "";
     let soundOn = true;
     let audioCtx = null;
     let busy = false;
@@ -574,14 +636,26 @@
     let currentUser = { username: "我" };
     let hongbaoUnit = "";
     let waitCountdownTimer = null;
+    let oppTurnTimer = null;
+    let heartbeatTimer = null;
     let joinedTimestamp = null;
-    let askedAiModal = false;
     let lastPosMe = 1;
     let lastPosOpp = 1;
-    let explodedCells = new Set();
     let localSim = null;
 
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    function selectDiff(diffKey) {
+      if (busy) return;
+      selectedDiff = diffKey;
+      document.querySelectorAll(".diff-card").forEach((el) => {
+        el.classList.toggle("selected", el.dataset.diff === diffKey);
+      });
+      const startBtn = document.getElementById("btn-start");
+      if (startBtn) {
+        startBtn.textContent = `🚀 开始游戏 (${DIFF_NAMES[diffKey].replace(/^[^\s]+\s/, "")})`;
+      }
+    }
 
     function playSound(type) {
       if (!soundOn) return;
@@ -609,6 +683,17 @@
           gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
           osc.connect(gain); gain.connect(audioCtx.destination);
           osc.start(now); osc.stop(now + 0.22);
+        } else if (type === "bonus_six") {
+          [659, 880, 1174].forEach((f, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(f, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.28, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.08 + 0.24);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.08); osc.stop(now + idx * 0.08 + 0.24);
+          });
         } else if (type === "hop") {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
@@ -630,12 +715,12 @@
             osc.connect(gain); gain.connect(audioCtx.destination);
             osc.start(now + idx * 0.07); osc.stop(now + idx * 0.07 + 0.18);
           });
-        } else if (type === "snake") {
+        } else if (type === "snake" || type === "mud") {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(420, now);
-          osc.frequency.exponentialRampToValueAtTime(110, now + 0.45);
+          osc.frequency.setValueAtTime(360, now);
+          osc.frequency.exponentialRampToValueAtTime(95, now + 0.45);
           gain.gain.setValueAtTime(0.22, now);
           gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
           osc.connect(gain); gain.connect(audioCtx.destination);
@@ -676,9 +761,13 @@
         shell.classList.add("shake-heavy");
       }
 
-      const colors = mode === "bomb"
-        ? ["#ff3838", "#ff9f1a", "#fff200", "#2f3542", "#ff6b6b"]
-        : ["#ffd32a", "#fffa65", "#32ff7e", "#7efff5", "#ffffff"];
+      const paletteMap = {
+        bomb: ["#ff3838", "#ff9f1a", "#fff200", "#2f3542", "#ff6b6b"],
+        reward: ["#ffd32a", "#fffa65", "#32ff7e", "#7efff5", "#ffffff"],
+        bonus: ["#ffd32a", "#ff9f1a", "#fff200", "#ffffff", "#ffdd59"],
+        mud: ["#8c7ae6", "#9c88ff", "#718093", "#487eb0"]
+      };
+      const colors = paletteMap[mode] || paletteMap.reward;
 
       for (let i = 0; i < 42; i++) {
         const angle = (Math.PI * 2 * i) / 42 + (Math.random() - 0.5) * 0.3;
@@ -725,31 +814,40 @@
       el.textContent = text;
       void el.offsetWidth;
       el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 1800);
+      setTimeout(() => el.classList.remove("show"), 2000);
     }
 
-    async function showDiceSpotlight(actorName, finalVal) {
+    async function showDiceSpotlight(actorName, finalVal, willBonusRoll = false) {
       if (!finalVal || finalVal < 1 || finalVal > 6) return;
       const spot = document.getElementById("dice-spotlight");
       const bigDice = document.getElementById("big-dice");
       const label = document.getElementById("big-dice-label");
 
       spot.classList.add("active");
+      bigDice.classList.remove("six-glow");
       bigDice.classList.add("spin");
       label.textContent = `${actorName} 正在掷骰子...`;
 
       for (let i = 0; i < 7; i++) {
         bigDice.textContent = DICE_ICONS[Math.floor(Math.random() * 6) + 1];
         playSound("dice_tick");
-        await sleep(85);
+        await sleep(80);
       }
 
       bigDice.classList.remove("spin");
       bigDice.textContent = DICE_ICONS[finalVal];
       document.getElementById("dice-cube").textContent = DICE_ICONS[finalVal];
-      label.textContent = `${actorName} 掷出了 ${finalVal} 点！`;
-      playSound("dice_done");
-      await sleep(600);
+
+      if (finalVal === 6 && willBonusRoll) {
+        bigDice.classList.add("six-glow");
+        label.textContent = `🔥 ${actorName} 掷出 6 点！奖励连投一次！`;
+        playSound("bonus_six");
+        await sleep(850);
+      } else {
+        label.textContent = `${actorName} 掷出了 ${finalVal} 点！`;
+        playSound("dice_done");
+        await sleep(550);
+      }
       spot.classList.remove("active");
     }
 
@@ -762,8 +860,8 @@
       return { x: (col + 0.5) * 10, y: (row + 0.5) * 10 };
     }
 
-    async function movePawnStepByStep(pawnEl, fromCell, toCell, offsetX, diceVal) {
-      if (fromCell === toCell) {
+    async function movePawnStepByStep(pawnEl, fromCell, toCell, offsetX, diceVal, actorName, isMyAction, lastEvent) {
+      if (fromCell === toCell && !lastEvent) {
         const pt = cellCenter(toCell);
         pawnEl.style.left = `${pt.x + offsetX}%`;
         pawnEl.style.top = `${pt.y}%`;
@@ -771,40 +869,44 @@
       }
 
       if (diceVal && diceVal >= 1 && diceVal <= 6) {
-        let landed = fromCell + diceVal;
-        if (landed > 100) landed = 100 - (landed - 100);
+        const rawTarget = fromCell + diceVal;
+        const bounced = currentBoard.exact100 && rawTarget > 100;
+        let landed = rawTarget;
+        if (rawTarget >= 100) {
+          landed = bounced ? (100 - (rawTarget - 100)) : 100;
+        }
 
-        for (let c = fromCell + 1; c <= Math.min(100, fromCell + diceVal); c++) {
+        for (let c = fromCell + 1; c <= Math.min(100, rawTarget); c++) {
           const pt = cellCenter(c);
           pawnEl.classList.add("hop");
           pawnEl.style.left = `${pt.x + offsetX}%`;
           pawnEl.style.top = `${pt.y}%`;
           playSound("hop");
-          await sleep(280);
+          await sleep(260);
           pawnEl.classList.remove("hop");
         }
-        if (fromCell + diceVal > 100) {
+        if (bounced) {
+          showBanner(`↩️ 困难模式精确冲线！超出点数向后反弹！`, "mud-style");
           for (let c = 99; c >= landed; c--) {
             const pt = cellCenter(c);
             pawnEl.classList.add("hop");
             pawnEl.style.left = `${pt.x + offsetX}%`;
             pawnEl.style.top = `${pt.y}%`;
             playSound("hop");
-            await sleep(260);
+            await sleep(240);
             pawnEl.classList.remove("hop");
           }
         }
 
-        await sleep(500);
+        await sleep(420);
 
-        if (landed !== toCell) {
-          if (toCell === landed - 12 || (landed <= 12 && toCell === 1 && !BOARD_CFG.snakes[landed])) {
-            explodedCells.add(landed);
-            buildBoard(BOARD_CFG);
-            playSound("bomb");
-            triggerParticles(landed, "bomb");
-            showBanner(`💥 第${landed}格隐藏炸弹引爆！退回第${toCell}格！`, "bomb-style");
-          } else if (toCell > landed) {
+        if (lastEvent === "bomb") {
+          playSound("bomb");
+          triggerParticles(landed, "bomb");
+          showBanner(`💥 踩中隐藏炸弹(-25分)！原地停赛 2 局！`, "bomb-style");
+          await sleep(550);
+        } else if (landed !== toCell) {
+          if (toCell > landed) {
             playSound("ladder");
             triggerParticles(landed, "reward");
             showBanner(`🪜 顺梯爬升至第 ${toCell} 格 (+25分)！`, "reward-style");
@@ -812,21 +914,28 @@
             playSound("snake");
             showBanner(`🐍 哎呀！被小蛇吞回第 ${toCell} 格 (-15分)`, "bomb-style");
           }
-
-          await sleep(320);
+          await sleep(300);
           const finalPt = cellCenter(toCell);
           pawnEl.style.left = `${finalPt.x + offsetX}%`;
           pawnEl.style.top = `${finalPt.y}%`;
           await sleep(400);
-        } else {
-          if (BOARD_CFG.chests.includes(landed)) {
-            playSound("reward");
-            triggerParticles(landed, "reward");
-            showBanner("🎁 开启神秘宝箱！积分 +30！", "reward-style");
-          } else if (BOARD_CFG.muds.includes(landed)) {
-            playSound("snake");
-            showBanner("🌀 踩中泥潭陷阱！下回合暂停！", "bomb-style");
-          }
+        } else if (lastEvent === "chest") {
+          playSound("reward");
+          triggerParticles(landed, "reward");
+          showBanner("🎁 开启神秘宝箱！积分 +30！", "reward-style");
+          await sleep(420);
+        } else if (lastEvent === "mud") {
+          playSound("mud");
+          triggerParticles(landed, "mud");
+          showBanner("🌀 踩中泥潭陷阱！下回合暂停 1 局！", "mud-style");
+          await sleep(420);
+        }
+
+        if (lastEvent === "extra" && toCell < 100) {
+          triggerParticles(toCell, "bonus");
+          playSound("bonus_six");
+          showBanner(isMyAction ? "🔥 掷出 6 点！获得连续投掷一次！" : `🔥 ${actorName} 掷出 6 点，获得连投！`, "bonus-style");
+          await sleep(600);
         }
         return;
       }
@@ -836,7 +945,19 @@
       pawnEl.style.top = `${pt.y}%`;
     }
 
-    function buildBoard(cfg = BOARD_CFG) {
+    function buildBoard(cfg = PREVIEW_BOARD) {
+      currentBoard = cfg;
+      const newSig = JSON.stringify({
+        l: cfg.ladders,
+        s: cfg.snakes,
+        c: cfg.chests,
+        m: cfg.muds,
+        b: cfg.explodedBombs || []
+      });
+      if (newSig === boardSig) return;
+      boardSig = newSig;
+
+      const explodedSet = new Set(cfg.explodedBombs || []);
       const grid = document.getElementById("grid");
       grid.innerHTML = "";
       for (let r = 9; r >= 0; r--) {
@@ -847,13 +968,13 @@
           cell.className = "cell" + ((r + c) % 2 === 1 ? " alt" : "");
           if (num === 1) cell.classList.add("start");
           if (num === 100) cell.classList.add("goal");
-          if (explodedCells.has(num)) cell.classList.add("bombed");
+          if (explodedSet.has(num)) cell.classList.add("bombed");
 
           let badge = "";
           if (num === 100) badge = "👑";
-          else if (explodedCells.has(num)) badge = "💥";
-          else if (cfg.chests.includes(num)) badge = "🎁";
-          else if (cfg.muds.includes(num)) badge = "🌀";
+          else if (explodedSet.has(num)) badge = "💥";
+          else if ((cfg.chests || []).includes(num)) badge = "🎁";
+          else if ((cfg.muds || []).includes(num)) badge = "🌀";
 
           cell.innerHTML = `<span class="cell-num">${num}</span>${badge ? `<span class="cell-badge">${badge}</span>` : ""}`;
           grid.appendChild(cell);
@@ -863,7 +984,7 @@
       const svg = document.getElementById("svg-layer");
       let shapes = "";
 
-      Object.entries(cfg.ladders).forEach(([from, to]) => {
+      Object.entries(cfg.ladders || {}).forEach(([from, to]) => {
         const p1 = cellCenter(Number(from)), p2 = cellCenter(Number(to));
         const x1 = p1.x * 10, y1 = p1.y * 10, x2 = p2.x * 10, y2 = p2.y * 10;
         const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
@@ -893,7 +1014,7 @@
         { body: "#9d4edd", belly: "#f3d5ff" }
       ];
 
-      Object.entries(cfg.snakes).forEach(([from, to], idx) => {
+      Object.entries(cfg.snakes || {}).forEach(([from, to], idx) => {
         const p1 = cellCenter(Number(from)), p2 = cellCenter(Number(to));
         const x1 = p1.x * 10, y1 = p1.y * 10, x2 = p2.x * 10, y2 = p2.y * 10;
         const pal = cutePalettes[idx % cutePalettes.length];
@@ -921,15 +1042,12 @@
       svg.innerHTML = shapes;
     }
 
-    function stopWaitTimer() {
-      if (waitCountdownTimer) {
-        clearInterval(waitCountdownTimer);
-        waitCountdownTimer = null;
-      }
+    function stopTimers() {
+      if (waitCountdownTimer) { clearInterval(waitCountdownTimer); waitCountdownTimer = null; }
+      if (oppTurnTimer) { clearInterval(oppTurnTimer); oppTurnTimer = null; }
     }
 
-    // 启动2分钟匹配倒计时（每1秒刷新显示，满120秒弹出询问框）
-    function startWaitTimer(joinedAtMs) {
+    function startWaitTimer(joinedAtMs, diffLabel) {
       joinedTimestamp = joinedAtMs || Date.now();
       if (waitCountdownTimer) return;
       waitCountdownTimer = setInterval(async () => {
@@ -939,10 +1057,10 @@
         const logEl = document.getElementById("log-text");
 
         if (leftSec > 0) {
-          logEl.textContent = `正在等待对手加入... 剩余 ${leftSec} 秒后可选择与 AI 对战`;
+          logEl.textContent = `正在【${diffLabel}】池等待对手... 剩余 ${leftSec} 秒后可选择与 AI 对战`;
         } else {
-          stopWaitTimer();
-          logEl.textContent = "已等待满 2 分钟！请选择是否召唤 AI 对战";
+          stopTimers();
+          logEl.textContent = "已等待满 2 分钟！请选择是否召唤同难度 AI 对战";
           document.getElementById("ai-modal").classList.add("show");
           document.getElementById("btn-area").innerHTML = `
             <button class="btn btn-green" type="button" onclick="sendAction('ai')">🤖 和 AI 对战</button>
@@ -952,46 +1070,88 @@
       }, 1000);
     }
 
+    function startOppTurnMonitor(oppName, updatedAtMs) {
+      if (oppTurnTimer) clearInterval(oppTurnTimer);
+      const updateBtn = async () => {
+        if (busy) return;
+        const btnArea = document.getElementById("btn-area");
+        const nowMs = (inHongbao && window.hb?.now) ? await window.hb.now() : Date.now();
+        const elapsedSec = Math.floor((nowMs - (updatedAtMs || nowMs)) / 1000);
+        const leftSec = Math.max(0, 45 - elapsedSec);
+
+        if (leftSec > 0) {
+          btnArea.innerHTML = `<button class="btn btn-orange" disabled type="button">⏳ 等待 ${oppName} 掷骰 (${leftSec}s 后可判弃权)</button>`;
+        } else {
+          clearInterval(oppTurnTimer);
+          oppTurnTimer = null;
+          btnArea.innerHTML = `<button class="btn btn-red" type="button" onclick="sendAction('forfeit')">🏆 对手超时弃权 · 领走全部奖池</button>`;
+        }
+      };
+      updateBtn();
+      oppTurnTimer = setInterval(updateBtn, 1000);
+    }
+
     async function updateScreen(data) {
       if (!data) return;
-      if (data.boardConfig) buildBoard(data.boardConfig);
 
       const modal = document.getElementById("ai-modal");
       const btnArea = document.getElementById("btn-area");
       const logEl = document.getElementById("log-text");
+      const diffBox = document.getElementById("diff-selector");
+
+      if (data.phase === "all_ended") {
+        stopTimers();
+        modal.classList.remove("show");
+        diffBox.style.pointerEvents = "none";
+        diffBox.style.opacity = "0.6";
+        document.getElementById("pool-val").textContent = "已全部发完";
+        logEl.textContent = "🏁 本场所有红包奖池已全部分发完毕，活动已结束！";
+        btnArea.innerHTML = `<button class="btn btn-orange" disabled type="button">🏁 奖池已领完 · 游戏结束</button>`;
+        return;
+      }
+
+      if (data.boardConfig) buildBoard(data.boardConfig);
+
       const pawnMe = document.getElementById("pawn-me");
       const pawnOpp = document.getElementById("pawn-opp");
       const uName = currentUser.username || "我";
 
       if (data.phase === "waiting" || data.phase === "timeout_ask") {
-        document.getElementById("me-name").textContent = `${uName} (1P)`;
-        document.getElementById("opp-name").textContent = "等待玩家加入...";
+        diffBox.style.pointerEvents = "none";
+        diffBox.style.opacity = "0.65";
+        document.getElementById("me-name").textContent = `${uName} (绿方)`;
+        document.getElementById("opp-name").textContent = `等待同池对手 (${data.diffLabel || ""})`;
         pawnOpp.style.display = "none";
 
         if (data.phase === "timeout_ask") {
-          stopWaitTimer();
+          stopTimers();
           modal.classList.add("show");
-          logEl.textContent = "已等待满 2 分钟！请选择是否召唤 AI 对战";
+          logEl.textContent = "已等待满 2 分钟！请选择是否召唤同难度 AI 对战";
           btnArea.innerHTML = `
             <button class="btn btn-green" type="button" onclick="sendAction('ai')">🤖 和 AI 对战</button>
             <button class="btn btn-orange" type="button" onclick="sendAction('wait')">继续等待</button>
           `;
         } else {
           modal.classList.remove("show");
-          startWaitTimer(data.joinedAt || Date.now());
+          startWaitTimer(data.joinedAt || Date.now(), data.diffLabel || DIFF_NAMES[selectedDiff]);
           btnArea.innerHTML = `
-            <button class="btn btn-orange" type="button" onclick="sendAction('sync')">🔄 检查是否匹配成功</button>
+            <button class="btn btn-orange" type="button" onclick="sendAction('sync')">🔄 刷新匹配状态</button>
           `;
         }
         return;
       }
 
-      stopWaitTimer();
+      stopTimers();
       modal.classList.remove("show");
-      const { me, opp, isMyTurn, phase, lastLog, pool, updatedAt } = data;
+      diffBox.style.pointerEvents = "none";
+      diffBox.style.opacity = "0.65";
 
-      document.getElementById("me-name").textContent = `${me.username} (1P)`;
-      document.getElementById("opp-name").textContent = `${opp.username} (2P)`;
+      const { me, opp, isMyTurn, phase, lastLog, pool, updatedAt, diffLabel } = data;
+      if (data.difficulty) selectDiff(data.difficulty);
+
+      document.getElementById("pool-label").textContent = `本桌奖池 (${diffLabel || ""})`;
+      document.getElementById("me-name").textContent = `${me.username} (绿方)`;
+      document.getElementById("opp-name").textContent = `${opp.username} (橙方)`;
       document.getElementById("pool-val").textContent = `${(pool / 100).toFixed(2)} ${hongbaoUnit}`.trim();
       document.getElementById("box-me").classList.toggle("turn", isMyTurn && phase === "playing");
       document.getElementById("box-opp").classList.toggle("turn", !isMyTurn && phase === "playing");
@@ -999,10 +1159,15 @@
 
       const same = me.pos === opp.pos;
       pawnOpp.style.display = "flex";
+      pawnMe.classList.toggle("frozen", (me.skipTurns || 0) > 0);
+      pawnOpp.classList.toggle("frozen", (opp.skipTurns || 0) > 0);
 
-      if (me.pos !== lastPosMe) {
-        await showDiceSpotlight(me.username, me.lastDice);
-        await movePawnStepByStep(pawnMe, lastPosMe, me.pos, same ? -1.6 : 0, me.lastDice);
+      const meGotExtraRoll = me.lastEvent === "extra" && isMyTurn && phase === "playing";
+      const oppGotExtraRoll = opp.lastEvent === "extra" && !isMyTurn && phase === "playing";
+
+      if (me.pos !== lastPosMe || me.lastEvent === "bomb") {
+        await showDiceSpotlight(me.username, me.lastDice, meGotExtraRoll);
+        await movePawnStepByStep(pawnMe, lastPosMe, me.pos, same ? -1.6 : 0, me.lastDice, me.username, true, me.lastEvent);
         lastPosMe = me.pos;
       } else {
         const pt = cellCenter(me.pos);
@@ -1010,9 +1175,9 @@
         pawnMe.style.top = `${pt.y}%`;
       }
 
-      if (opp.pos !== lastPosOpp) {
-        await showDiceSpotlight(opp.username, opp.lastDice);
-        await movePawnStepByStep(pawnOpp, lastPosOpp, opp.pos, same ? 1.6 : 0, opp.lastDice);
+      if (opp.pos !== lastPosOpp || opp.lastEvent === "bomb") {
+        await showDiceSpotlight(opp.username, opp.lastDice, oppGotExtraRoll);
+        await movePawnStepByStep(pawnOpp, lastPosOpp, opp.pos, same ? 1.6 : 0, opp.lastDice, opp.username, false, opp.lastEvent);
         lastPosOpp = opp.pos;
       } else {
         const pt = cellCenter(opp.pos);
@@ -1021,8 +1186,10 @@
       }
 
       document.getElementById("me-pos").textContent = me.pos;
+      document.getElementById("me-skip").textContent = (me.skipTurns || 0) > 0 ? `(停${me.skipTurns}局)` : "";
       document.getElementById("me-score").textContent = me.score;
       document.getElementById("opp-pos").textContent = opp.pos;
+      document.getElementById("opp-skip").textContent = (opp.skipTurns || 0) > 0 ? `(停${opp.skipTurns}局)` : "";
       document.getElementById("opp-score").textContent = opp.score;
       document.getElementById("ratio-txt").textContent = `我的积分占比：${me.ratio}%`;
       document.getElementById("reward-txt").textContent = `预计分得：${(me.estReward / 100).toFixed(2)} ${hongbaoUnit}`.trim();
@@ -1030,84 +1197,93 @@
 
       if (phase === "finished") {
         playSound("reward");
-        triggerParticles(100, "reward");
+        triggerParticles(me.pos, "reward");
         showBanner(`🏆 结算完成！分得 ${(me.estReward / 100).toFixed(2)} ${hongbaoUnit}`, "reward-style");
         btnArea.innerHTML = `<button class="btn btn-orange" type="button" ${inHongbao ? "disabled" : ""} onclick="restartLocal()">🎉 本局已结算发放${inHongbao ? "" : " (点击重开)"}</button>`;
+        if (!inHongbao) {
+          diffBox.style.pointerEvents = "auto";
+          diffBox.style.opacity = "1";
+        }
         return;
       }
 
       if (isMyTurn) {
-        btnArea.innerHTML = `<button class="btn btn-green" type="button" onclick="sendAction('roll')">🎲 轮到我掷骰子</button>`;
-      } else {
-        const nowMs = (inHongbao && window.hb?.now) ? await window.hb.now() : Date.now();
-        const waitMs = nowMs - (updatedAt || nowMs);
-        if (waitMs >= 45000) {
-          btnArea.innerHTML = `<button class="btn btn-red" type="button" onclick="sendAction('force')">⚡ 对手超时，代他投掷</button>`;
+        if (meGotExtraRoll) {
+          btnArea.innerHTML = `<button class="btn btn-gold" type="button" onclick="sendAction('roll')">🔥 连投奖励！再掷一次</button>`;
         } else {
-          btnArea.innerHTML = `<button class="btn btn-orange" disabled type="button">⏳ 等待 ${opp.username} 掷骰...</button>`;
+          btnArea.innerHTML = `<button class="btn btn-green" type="button" onclick="sendAction('roll')">🎲 轮到我掷骰子</button>`;
         }
+      } else {
+        startOppTurnMonitor(opp.username, updatedAt || Date.now());
       }
     }
 
-    // 仅当独立在外部浏览器打开（不在红包站内）时才启用本地演示
-    function initLocalSim() {
-      explodedCells.clear();
-      const candidates = [];
-      const occ = new Set([1, 100, ...Object.keys(BOARD_CFG.ladders).map(Number), ...Object.keys(BOARD_CFG.snakes).map(Number), ...BOARD_CFG.chests, ...BOARD_CFG.muds]);
-      for (let i = 15; i <= 95; i++) if (!occ.has(i)) candidates.push(i);
+    function initLocalSim(diffKey) {
+      const multMap = { easy: 0.6, normal: 1.0, hard: 1.5 };
+      const exact100 = diffKey === "hard";
+      const used = new Set([1, 100]);
+      const ladders = {}, snakes = {}, chests = [], muds = [], bombs = [];
+      const pick = (a, b) => {
+        for (let i = 0; i < 60; i++) {
+          const c = Math.floor(Math.random() * (b - a + 1)) + a;
+          if (!used.has(c)) { used.add(c); return c; }
+        }
+        return null;
+      };
+      const counts = diffKey === "easy" ? [9, 4, 9, 2, 0] : diffKey === "hard" ? [5, 10, 5, 8, 2] : [7, 7, 7, 5, 1];
+      for (let i = 0; i < counts[0]; i++) { const s = pick(4, 78); if (s) { const e = pick(s + 10, Math.min(97, s + 26)); if (e) ladders[s] = e; } }
+      for (let i = 0; i < counts[1]; i++) { const h = pick(20, 98); if (h) { const t = pick(Math.max(3, h - 35), h - 10); if (t) snakes[h] = t; } }
+      for (let i = 0; i < counts[2]; i++) { const c = pick(6, 95); if (c) chests.push(c); }
+      for (let i = 0; i < counts[3]; i++) { const c = pick(8, 96); if (c) muds.push(c); }
+      for (let i = 0; i < counts[4]; i++) { const c = pick(14, 96); if (c) bombs.push(c); }
+
+      boardSig = "";
       localSim = {
-        pool: 200,
-        bombCell: candidates[Math.floor(Math.random() * candidates.length)],
+        difficulty: diffKey,
+        diffLabel: DIFF_NAMES[diffKey],
+        pool: Math.round(500 * multMap[diffKey]),
         turn: 0,
-        me: { username: "我", pos: 1, score: 20, skip: false, lastDice: null },
-        opp: { username: "聪明小机器人", isAi: true, pos: 1, score: 20, skip: false, lastDice: null },
-        lastLog: "独立预览模式：已匹配「聪明小机器人」，请你先掷骰子！"
+        board: { difficulty: diffKey, diffLabel: DIFF_NAMES[diffKey], exact100, ladders, snakes, chests, muds, bombs, explodedBombs: [] },
+        me: { username: "我", pos: 1, score: 20, skipTurns: 0, lastDice: null, lastEvent: null },
+        opp: { username: "聪明小机器人", isAi: true, pos: 1, score: 20, skipTurns: 0, lastDice: null, lastEvent: null },
+        lastLog: `独立试玩【${DIFF_NAMES[diffKey]}】：地图已随机生成，请你先掷骰子！`
       };
       lastPosMe = 1;
       lastPosOpp = 1;
-      buildBoard(BOARD_CFG);
+      buildBoard(localSim.board);
     }
 
-    function stepActor(actor) {
-      if (actor.skip) {
-        actor.skip = false;
-        actor.lastDice = 0;
-        return { text: `${actor.username} 深陷泥潭，本回合暂停`, extra: false };
-      }
+    function stepLocalActor(actor) {
+      const b = localSim.board;
       const d = Math.floor(Math.random() * 6) + 1;
       actor.lastDice = d;
-      let next = actor.pos + d;
-      if (next > 100) next = 100 - (next - 100);
+      actor.lastEvent = "move";
+      let raw = actor.pos + d;
+      let next = raw >= 100 ? (b.exact100 && raw > 100 ? 100 - (raw - 100) : 100) : raw;
       actor.score += Math.abs(next - actor.pos) * 2;
       actor.pos = next;
       let text = `${actor.username} 掷出 ${d} 点前进至 ${next} 格`;
-
-      if (next === 100) {
-        actor.score += 50;
-        return { text: text + "，率先冲线(+50分)！", extra: false };
-      }
-      if (localSim.bombCell && next === localSim.bombCell) {
-        localSim.bombCell = null;
-        actor.pos = Math.max(1, actor.pos - 12);
+      if (next === 100) { actor.score += 50; actor.lastEvent = "win"; return { text: text + "，率先冲线！", extra: false }; }
+      const bIdx = b.bombs.indexOf(next);
+      if (bIdx !== -1) {
+        b.bombs.splice(bIdx, 1);
+        b.explodedBombs.push(next);
+        boardSig = "";
+        actor.skipTurns += 2;
         actor.score = Math.max(5, actor.score - 25);
-        text += `，💥踩中隐藏炸弹退至 ${actor.pos} 格(-25分)`;
-      } else if (BOARD_CFG.ladders[next]) {
-        actor.pos = BOARD_CFG.ladders[next];
-        actor.score += 25;
-        text += `，🪜爬梯升至 ${actor.pos} 格(+25分)`;
-      } else if (BOARD_CFG.snakes[next]) {
-        actor.pos = BOARD_CFG.snakes[next];
-        actor.score = Math.max(5, actor.score - 15);
-        text += `，🐍滑落至 ${actor.pos} 格(-15分)`;
-      } else if (BOARD_CFG.chests.includes(next)) {
-        actor.score += 30;
-        text += "，🎁开宝箱(+30分)";
-      } else if (BOARD_CFG.muds.includes(next)) {
-        actor.skip = true;
-        text += "，🌀踩泥潭下回合暂停";
+        actor.lastEvent = "bomb";
+        text += "，💥踩中炸弹停赛2局(-25分)";
+      } else if (b.ladders[next]) {
+        actor.pos = b.ladders[next]; actor.score += 25; actor.lastEvent = "ladder"; text += `，🪜爬梯至 ${actor.pos} 格`;
+      } else if (b.snakes[next]) {
+        actor.pos = b.snakes[next]; actor.score = Math.max(5, actor.score - 15); actor.lastEvent = "snake"; text += `，🐍滑落至 ${actor.pos} 格`;
+      } else if (b.chests.includes(next)) {
+        actor.score += 30; actor.lastEvent = "chest"; text += "，🎁开宝箱(+30分)";
+      } else if (b.muds.includes(next)) {
+        actor.skipTurns += 1; actor.lastEvent = "mud"; text += "，🌀踩泥潭停1局";
       }
-      const extra = d === 6 && !actor.skip;
-      if (extra) text += "，获得连投！";
+      const extra = d === 6 && actor.skipTurns === 0;
+      if (extra) { actor.lastEvent = "extra"; text += "，🔥获得连投！"; }
       return { text, extra };
     }
 
@@ -1117,41 +1293,59 @@
       const finished = localSim.me.pos === 100 || localSim.opp.pos === 100;
       return updateScreen({
         phase: finished ? "finished" : "playing",
+        difficulty: localSim.difficulty,
+        diffLabel: localSim.diffLabel,
         pool: localSim.pool,
         isMyTurn: localSim.turn === 0 && !finished,
         lastLog: localSim.lastLog,
+        boardConfig: localSim.board,
         me: { ...localSim.me, ratio, estReward: Math.floor((localSim.pool * localSim.me.score) / total) },
         opp: { ...localSim.opp, ratio: 100 - ratio }
       });
     }
 
     async function runLocalTurn(cmd) {
-      if (!localSim || cmd === "join") {
-        initLocalSim();
+      if (!localSim || cmd.startsWith("join")) {
+        initLocalSim(selectedDiff);
         await pushLocalView();
         return;
       }
       if (cmd === "roll" && localSim.turn === 0) {
-        const r1 = stepActor(localSim.me);
+        const r1 = stepLocalActor(localSim.me);
         localSim.lastLog = r1.text;
         if (!r1.extra && localSim.me.pos < 100) localSim.turn = 1;
+        while (localSim.me.pos < 100 && localSim.opp.pos < 100) {
+          const cur = localSim.turn === 0 ? localSim.me : localSim.opp;
+          if (cur.skipTurns > 0) {
+            cur.skipTurns -= 1;
+            localSim.lastLog += ` ｜ ⏸️ ${cur.username}停赛中(剩${cur.skipTurns}局)`;
+            localSim.turn = 1 - localSim.turn;
+          } else break;
+        }
         await pushLocalView();
 
         while (localSim.turn === 1 && localSim.me.pos < 100 && localSim.opp.pos < 100) {
-          await sleep(600);
-          const r2 = stepActor(localSim.opp);
+          await sleep(550);
+          const r2 = stepLocalActor(localSim.opp);
           localSim.lastLog = r2.text;
           if (!r2.extra && localSim.opp.pos < 100) localSim.turn = 0;
+          while (localSim.me.pos < 100 && localSim.opp.pos < 100) {
+            const cur = localSim.turn === 0 ? localSim.me : localSim.opp;
+            if (cur.skipTurns > 0) {
+              cur.skipTurns -= 1;
+              localSim.lastLog += ` ｜ ⏸️ ${cur.username}停赛中(剩${cur.skipTurns}局)`;
+              localSim.turn = 1 - localSim.turn;
+            } else break;
+          }
           await pushLocalView();
         }
       }
     }
 
     function restartLocal() {
-      if (!inHongbao) runLocalTurn("join");
+      if (!inHongbao) runLocalTurn(`join:${selectedDiff}`);
     }
 
-    // 核心提交函数：在红包站内严格调用 await hb.submit(cmd)
     async function sendAction(cmd) {
       if (busy) return;
       busy = true;
@@ -1159,9 +1353,12 @@
       const btns = document.getElementById("btn-area").querySelectorAll("button");
       btns.forEach((b) => (b.disabled = true));
 
+      const unlockTimer = setTimeout(() => { busy = false; }, 4500);
+
       try {
+        const finalCmd = cmd === "join" ? `join:${selectedDiff}` : cmd;
         if (inHongbao && window.hb) {
-          const res = await window.hb.submit(cmd);
+          const res = await window.hb.submit(finalCmd);
           if (!res.ok) {
             if (res.reason === "login") {
               logEl.textContent = "请先登录后再参与游戏";
@@ -1175,7 +1372,6 @@
             logEl.textContent = res.message || "提交未成功，请稍后再试";
           }
 
-          // 提交后立即拉取最新 myView 刷新界面（防止事件推送延迟）
           const latestMyView = await window.hb.myView();
           if (latestMyView?.data) {
             await updateScreen(latestMyView.data);
@@ -1183,15 +1379,16 @@
             logEl.textContent = res.message;
           }
         } else {
-          await runLocalTurn(cmd);
+          await runLocalTurn(finalCmd);
         }
       } catch (err) {
         logEl.textContent = "网络或操作异常，请重试";
       } finally {
+        clearTimeout(unlockTimer);
         busy = false;
         const freshBtns = document.getElementById("btn-area").querySelectorAll("button");
         freshBtns.forEach((b) => {
-          if (!b.textContent.includes("等待") && !b.textContent.includes("已结算")) {
+          if (!b.textContent.includes("等待") && !b.textContent.includes("已结算") && !b.textContent.includes("已领完")) {
             b.disabled = false;
           }
         });
@@ -1202,9 +1399,8 @@
     document.getElementById("btn-vs-ai").addEventListener("click", () => sendAction("ai"));
     document.getElementById("btn-keep-wait").addEventListener("click", () => sendAction("wait"));
 
-    buildBoard(BOARD_CFG);
+    buildBoard(PREVIEW_BOARD);
 
-    // 按官方 SDK 规范初始化：await hb.ready() + hb.on("myView", ...)
     (async function initSdk() {
       const pill = document.getElementById("mode-pill");
       if (!window.hb || typeof window.hb.ready !== "function") {
@@ -1217,26 +1413,36 @@
         pill.textContent = "已连红包站";
         if (info?.user?.username) {
           currentUser = info.user;
-          document.getElementById("me-name").textContent = `${info.user.username} (1P)`;
+          document.getElementById("me-name").textContent = `${info.user.username} (绿方)`;
         }
         if (info?.hongbao?.unit) {
           hongbaoUnit = info.hongbao.unit;
         }
 
-        // 实时订阅自己专属的 player.view 变化（对手加入、对手投骰、冲线结算会自动触发这里！）
         window.hb.on("myView", async (mv) => {
           if (mv?.data && !busy) {
             await updateScreen(mv.data);
           }
         });
 
-        // 恢复刷新前的对局进度
+        heartbeatTimer = setInterval(async () => {
+          if (busy || !inHongbao) return;
+          try {
+            const mv = await window.hb.myView();
+            if (mv?.data) {
+              const logStr = document.getElementById("log-text").textContent || "";
+              if (logStr.includes("等待") || mv.data.isMyTurn || mv.data.phase === "finished" || mv.data.phase === "all_ended") {
+                await updateScreen(mv.data);
+              }
+            }
+          } catch (e) {}
+        }, 3000);
+
         const existingView = await window.hb.myView();
         if (existingView?.data) {
           await updateScreen(existingView.data);
         }
       } catch (e) {
-        // 单独在浏览器打开网页时 hb.ready() 会 reject，自动切换为独立试玩模式
         inHongbao = false;
         pill.textContent = "独立试玩";
       }
