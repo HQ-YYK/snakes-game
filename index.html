@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>欢乐蛇梯棋 · 经典桌游红包版</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at top, #f7ecd6 0%, #e5d0ab 100%);
+      color: #4a3520;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+    }
+    .container {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .header-card {
+      background: #fffaf0;
+      border: 3px solid #8b5a2b;
+      border-radius: 16px;
+      padding: 10px 14px;
+      box-shadow: 0 5px 0 #8b5a2b;
+    }
+    .title-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .title-bar h1 {
+      font-size: 18px;
+      color: #6b3e14;
+      letter-spacing: 1px;
+    }
+    .pool-tag {
+      background: #d9534f;
+      color: #fff;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 3px 9px;
+      border-radius: 20px;
+    }
+    .players {
+      display: flex;
+      gap: 8px;
+    }
+    .p-card {
+      flex: 1;
+      background: #f5ebd6;
+      border: 2px solid #c9ab7e;
+      border-radius: 12px;
+      padding: 8px 10px;
+      transition: all 0.25s;
+    }
+    .p-card.active {
+      background: #fff3cd;
+      border-color: #e67e22;
+      box-shadow: 0 0 0 2px rgba(230, 126, 34, 0.25);
+      transform: translateY(-2px);
+    }
+    .p-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .p-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 5px;
+      border: 2px solid #fff;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+    .p-info {
+      font-size: 12px;
+      color: #7a5c3c;
+      margin-top: 4px;
+    }
+    .ratio-wrap {
+      margin-top: 8px;
+    }
+    .ratio-text {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #7a5c3c;
+      margin-bottom: 3px;
+    }
+    .ratio-bar {
+      height: 8px;
+      background: #e67e22;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #8b5a2b;
+    }
+    .ratio-me {
+      height: 100%;
+      background: #2ecc71;
+      transition: width 0.4s ease;
+    }
+
+    .board-frame {
+      background: #8b5a2b;
+      padding: 8px;
+      border-radius: 18px;
+      box-shadow: 0 6px 0 #5c3a18;
+    }
+    .board {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #fffdf7;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      grid-template-rows: repeat(10, 1fr);
+      width: 100%;
+      height: 100%;
+    }
+    .cell {
+      border: 1px solid rgba(139, 90, 43, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 2px;
+      font-size: 10px;
+      font-weight: bold;
+      color: #8c6d4f;
+      position: relative;
+    }
+    .cell.alt { background: #f9eed7; }
+    .cell.start { background: #d4edda; color: #155724; }
+    .cell.end { background: #ffe8a1; color: #b7791f; }
+    .cell-mark { font-size: 13px; line-height: 1; margin-top: 1px; }
+
+    #board-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .piece {
+      position: absolute;
+      width: 6.8%;
+      height: 6.8%;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: left 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border: 2.5px solid #fff;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 900;
+      color: #fff;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .piece.p1 { background: radial-gradient(circle at 30% 30%, #58d68d, #1e8449); }
+    .piece.p2 { background: radial-gradient(circle at 30% 30%, #f5b041, #d35400); }
+
+    .footer-card {
+      background: #fffaf0;
+      border: 3px solid #8b5a2b;
+      border-radius: 16px;
+      padding: 10px 14px;
+      box-shadow: 0 5px 0 #8b5a2b;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .status-box {
+      background: #f5ebd6;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      color: #5c3a18;
+      text-align: center;
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 500;
+    }
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .dice-display {
+      width: 48px;
+      height: 48px;
+      background: #fff;
+      border: 3px solid #8b5a2b;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+      color: #d9534f;
+      box-shadow: 0 3px 0 #8b5a2b;
+      flex-shrink: 0;
+    }
+    .dice-display.rolling {
+      animation: shake 0.35s infinite;
+    }
+    @keyframes shake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-12deg) scale(1.08); }
+      75% { transform: rotate(12deg) scale(1.08); }
+    }
+    .btn {
+      flex: 1;
+      border: 2.5px solid #5c3a18;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #5c3a18;
+      transition: transform 0.1s;
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #5c3a18;
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn-go { background: #2ecc71; color: #fff; }
+    .btn-sub { background: #f39c12; color: #fff; }
+    .btn-warn { background: #e74c3c; color: #fff; }
+
+    .tips {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #8c6d4f;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 99;
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      background: #fffaf0;
+      border: 3px solid #8b5a2b;
+      border-radius: 18px;
+      padding: 20px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 8px 0 #5c3a18;
+    }
+    .modal-card h3 { font-size: 18px; margin-bottom: 8px; color: #6b3e14; }
+    .modal-card p { font-size: 13px; color: #7a5c3c; line-height: 1.5; margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-card">
+      <div class="title-bar">
+        <h1>🎲 欢乐蛇梯棋</h1>
+        <span class="pool-tag" id="pool-badge">本桌奖池：待匹配</span>
+      </div>
+      <div class="players">
+        <div class="p-card active" id="card-me">
+          <div class="p-top">
+            <span><i class="p-dot" style="background:#2ecc71"></i><span id="name-me">我</span></span>
+            <span id="score-me">20分</span>
+          </div>
+          <div class="p-info">位置：第 <b id="pos-me">1</b> 格</div>
+        </div>
+        <div class="p-card" id="card-opp">
+          <div class="p-top">
+            <span><i class="p-dot" style="background:#e67e22"></i><span id="name-opp">等待对手</span></span>
+            <span id="score-opp">20分</span>
+          </div>
+          <div class="p-info">位置：第 <b id="pos-opp">1</b> 格</div>
+        </div>
+      </div>
+      <div class="ratio-wrap">
+        <div class="ratio-text">
+          <span id="ratio-label">我的积分占比：50%</span>
+          <span id="est-label">预计分得：--</span>
+        </div>
+        <div class="ratio-bar">
+          <div class="ratio-me" id="ratio-fill" style="width:50%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="board-frame">
+      <div class="board">
+        <div class="grid" id="grid"></div>
+        <svg id="board-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
+        <div class="piece p1" id="piece-me" style="left:5%;top:95%;">我</div>
+        <div class="piece p2" id="piece-opp" style="left:7%;top:95%;display:none;">敌</div>
+      </div>
+    </div>
+
+    <div class="footer-card">
+      <div class="status-box" id="status-text">点击下方「开始游戏」加入匹配！</div>
+      <div class="btn-group">
+        <div class="dice-display" id="dice-box">🎲</div>
+        <div id="btn-slot" style="flex:1;display:flex;gap:8px;">
+          <button class="btn btn-go" id="start-btn" type="button">🚀 开始游戏</button>
+        </div>
+      </div>
+      <div class="tips">
+        <span>🪜 梯子+25分</span>
+        <span>🐍 小蛇-15分</span>
+        <span>🎁 宝箱+30分</span>
+        <span>💣 隐藏炸弹(最多1颗)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="ai-modal">
+    <div class="modal-card">
+      <h3>🤖 已等待满 2 分钟</h3>
+      <p>当前暂无其他玩家加入排队，是否立即召唤「聪明小机器人」陪你开战？你也可以选择继续等待真人。</p>
+      <div class="btn-group">
+        <button class="btn btn-sub" id="modal-wait-btn" type="button">继续等待</button>
+        <button class="btn btn-go" id="modal-ai-btn" type="button">和 AI 对战</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      ladders: { 4: 25, 13: 46, 22: 58, 33: 67, 42: 79, 54: 88, 71: 92 },
+      snakes: { 27: 7, 39: 16, 51: 29, 64: 36, 76: 45, 89: 53, 97: 62 },
+      chests: [9, 19, 31, 48, 61, 74, 85],
+      muds: [15, 35, 56, 78, 91]
+    };
+
+    const DICE_FACES = ["🎲", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+    let isBusy = false;
+    let hbReady = false;
+    let localGame = null;
+
+    function getCoord(cell) {
+      const idx = Math.max(1, Math.min(100, cell)) - 1;
+      const rFromBottom = Math.floor(idx / 10);
+      const cRaw = idx % 10;
+      const col = rFromBottom % 2 === 0 ? cRaw : 9 - cRaw;
+      const row = 9 - rFromBottom;
+      return { x: (col + 0.5) * 10, y: (row + 0.5) * 10 };
+    }
+
+    function drawBoard(cfg = CONFIG) {
+      const grid = document.getElementById("grid");
+      grid.innerHTML = "";
+      for (let r = 9; r >= 0; r--) {
+        for (let c = 0; c < 10; c++) {
+          const col = r % 2 === 0 ? c : 9 - c;
+          const num = r * 10 + col + 1;
+          const div = document.createElement("div");
+          div.className = "cell" + ((r + c) % 2 === 1 ? " alt" : "");
+          if (num === 1) div.classList.add("start");
+          if (num === 100) div.classList.add("end");
+
+          let mark = "";
+          if (num === 100) mark = "🏆";
+          else if (cfg.chests.includes(num)) mark = "🎁";
+          else if (cfg.muds.includes(num)) mark = "🌀";
+
+          div.innerHTML = `<span>${num}</span>${mark ? `<span class="cell-mark">${mark}</span>` : ""}`;
+          grid.appendChild(div);
+        }
+      }
+
+      const svg = document.getElementById("board-svg");
+      let out = "";
+
+      Object.entries(cfg.ladders).forEach(([from, to]) => {
+        const a = getCoord(Number(from)), b = getCoord(Number(to));
+        const x1 = a.x * 10, y1 = a.y * 10, x2 = b.x * 10, y2 = b.y * 10;
+        const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+        const nx = (-dy / len) * 13, ny = (dx / len) * 13;
+
+        out += `<line x1="${x1+nx}" y1="${y1+ny}" x2="${x2+nx}" y2="${y2+ny}" stroke="#6e3f18" stroke-width="9" stroke-linecap="round"/>`;
+        out += `<line x1="${x1-nx}" y1="${y1-ny}" x2="${x2-nx}" y2="${y2-ny}" stroke="#6e3f18" stroke-width="9" stroke-linecap="round"/>`;
+        out += `<line x1="${x1+nx}" y1="${y1+ny}" x2="${x2+nx}" y2="${y2+ny}" stroke="#c98744" stroke-width="5" stroke-linecap="round"/>`;
+        out += `<line x1="${x1-nx}" y1="${y1-ny}" x2="${x2-nx}" y2="${y2-ny}" stroke="#c98744" stroke-width="5" stroke-linecap="round"/>`;
+
+        const rungs = Math.max(3, Math.floor(len / 38));
+        for (let i = 1; i < rungs; i++) {
+          const t = i / rungs;
+          const rx = x1 + dx * t, ry = y1 + dy * t;
+          out += `<line x1="${rx+nx}" y1="${ry+ny}" x2="${rx-nx}" y2="${ry-ny}" stroke="#8b5220" stroke-width="6" stroke-linecap="round"/>`;
+          out += `<line x1="${rx+nx}" y1="${ry+ny}" x2="${rx-nx}" y2="${ry-ny}" stroke="#e3a864" stroke-width="3" stroke-linecap="round"/>`;
+        }
+      });
+
+      const snakeColors = ["#e74c3c", "#9b59b6", "#2980b9", "#e67e22", "#16a085", "#c0392b", "#8e44ad"];
+      Object.entries(cfg.snakes).forEach(([from, to], idx) => {
+        const a = getCoord(Number(from)), b = getCoord(Number(to));
+        const x1 = a.x * 10, y1 = a.y * 10, x2 = b.x * 10, y2 = b.y * 10;
+        const cx1 = x1 + (idx % 2 === 0 ? 70 : -70), cy1 = (y1 + y2) / 2;
+        const color = snakeColors[idx % snakeColors.length];
+        const d = `M ${x1} ${y1} Q ${cx1} ${cy1} ${x2} ${y2}`;
+
+        out += `<path d="${d}" fill="none" stroke="#3d1e1e" stroke-width="17" stroke-linecap="round" opacity="0.35"/>`;
+        out += `<path d="${d}" fill="none" stroke="${color}" stroke-width="13" stroke-linecap="round"/>`;
+        out += `<path d="${d}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="6,14" stroke-linecap="round" opacity="0.65"/>`;
+        out += `<circle cx="${x1}" cy="${y1}" r="16" fill="${color}" stroke="#fff" stroke-width="3"/>`;
+        out += `<circle cx="${x1-5}" cy="${y1-4}" r="3.5" fill="#fff"/><circle cx="${x1+5}" cy="${y1-4}" r="3.5" fill="#fff"/>`;
+        out += `<circle cx="${x1-5}" cy="${y1-4}" r="1.8" fill="#111"/><circle cx="${x1+5}" cy="${y1-4}" r="1.8" fill="#111"/>`;
+      });
+
+      svg.innerHTML = out;
+    }
+
+    function renderView(data, fallbackName = "我") {
+      if (!data) return;
+      if (data.boardConfig) drawBoard(data.boardConfig);
+
+      const modal = document.getElementById("ai-modal");
+      const slot = document.getElementById("btn-slot");
+      const statusText = document.getElementById("status-text");
+      const pieceMe = document.getElementById("piece-me");
+      const pieceOpp = document.getElementById("piece-opp");
+
+      if (data.phase === "waiting" || data.phase === "timeout_ask") {
+        document.getElementById("name-me").textContent = fallbackName;
+        document.getElementById("name-opp").textContent = "等待对手...";
+        pieceOpp.style.display = "none";
+
+        if (data.phase === "timeout_ask") {
+          modal.classList.add("open");
+          statusText.textContent = "已等待满 2 分钟，请选择是否召唤 AI 陪练";
+          slot.innerHTML = `
+            <button class="btn btn-sub" type="button" onclick="dispatchCmd('wait')">继续等待</button>
+            <button class="btn btn-go" type="button" onclick="dispatchCmd('ai')">🤖 和 AI 对战</button>
+          `;
+        } else {
+          modal.classList.remove("open");
+          statusText.textContent = `正在匹配同桌玩家（${data.waitLeftSec || 120}秒后可自选AI）...`;
+          slot.innerHTML = `
+            <button class="btn btn-sub" type="button" onclick="dispatchCmd('sync')">🔄 刷新匹配状态</button>
+          `;
+        }
+        return;
+      }
+
+      modal.classList.remove("open");
+      const { me, opp, isMyTurn, phase, lastLog, pool, updatedAt } = data;
+
+      document.getElementById("name-me").textContent = me.username;
+      document.getElementById("pos-me").textContent = me.pos;
+      document.getElementById("score-me").textContent = `${me.score}分`;
+
+      document.getElementById("name-opp").textContent = opp.username;
+      document.getElementById("pos-opp").textContent = opp.pos;
+      document.getElementById("score-opp").textContent = `${opp.score}分`;
+
+      document.getElementById("pool-badge").textContent = `本桌奖池：${(pool / 100).toFixed(2)}`;
+      document.getElementById("ratio-label").textContent = `我的积分占比：${me.ratio}%`;
+      document.getElementById("est-label").textContent = `预计分得：${(me.estReward / 100).toFixed(2)}`;
+      document.getElementById("ratio-fill").style.width = `${me.ratio}%`;
+
+      document.getElementById("card-me").classList.toggle("active", isMyTurn);
+      document.getElementById("card-opp").classList.toggle("active", !isMyTurn && phase === "playing");
+
+      const cMe = getCoord(me.pos);
+      const cOpp = getCoord(opp.pos);
+      const same = me.pos === opp.pos;
+      pieceMe.style.left = `${cMe.x - (same ? 1.6 : 0)}%`;
+      pieceMe.style.top = `${cMe.y}%`;
+
+      pieceOpp.style.display = "flex";
+      pieceOpp.style.left = `${cOpp.x + (same ? 1.6 : 0)}%`;
+      pieceOpp.style.top = `${cOpp.y}%`;
+
+      const diceVal = me.lastDice || opp.lastDice || 0;
+      document.getElementById("dice-box").textContent = DICE_FACES[diceVal] || "🎲";
+      statusText.textContent = lastLog || "对局进行中";
+
+      if (phase === "finished") {
+        slot.innerHTML = `<button class="btn btn-sub" type="button" onclick="resetLocalDemo()">🎉 本局已结算${hbReady ? "" : " (点击重开一局)"}</button>`;
+        return;
+      }
+
+      if (isMyTurn) {
+        slot.innerHTML = `<button class="btn btn-go" type="button" onclick="dispatchCmd('roll')">🎲 掷骰子</button>`;
+      } else {
+        const elapsed = Date.now() - (updatedAt || Date.now());
+        if (elapsed >= 45000) {
+          slot.innerHTML = `<button class="btn btn-warn" type="button" onclick="dispatchCmd('force')">⚡ 对手超时，代他投掷</button>`;
+        } else {
+          slot.innerHTML = `<button class="btn btn-sub" type="button" onclick="dispatchCmd('sync')">⏳ 等待 ${opp.username} (刷新)</button>`;
+        }
+      }
+    }
+
+    function runLocalEngine(cmd) {
+      if (!localGame || cmd === "join") {
+        const candidates = [];
+        const occ = new Set([1, 100, ...Object.keys(CONFIG.ladders).map(Number), ...Object.keys(CONFIG.snakes).map(Number), ...CONFIG.chests, ...CONFIG.muds]);
+        for (let i = 30; i <= 95; i++) if (!occ.has(i)) candidates.push(i);
+        const hasBomb = Math.random() < 0.6;
+        localGame = {
+          pool: 200,
+          bombCell: hasBomb ? candidates[Math.floor(Math.random() * candidates.length)] : null,
+          me: { username: "我", pos: 1, score: 20, skip: false, lastDice: null },
+          opp: { username: "聪明小机器人", pos: 1, score: 20, skip: false, lastDice: null },
+          lastLog: "已为你匹配「聪明小机器人」开局！点击掷骰子出发吧！"
+        };
+      } else if (cmd === "roll") {
+        const stepOne = (actor) => {
+          if (actor.skip) {
+            actor.skip = false;
+            return `${actor.username} 深陷泥潭，本轮跳过`;
+          }
+          const d = Math.floor(Math.random() * 6) + 1;
+          actor.lastDice = d;
+          let next = actor.pos + d;
+          if (next > 100) next = 100 - (next - 100);
+          actor.score += Math.abs(next - actor.pos) * 2;
+          actor.pos = next;
+          let msg = `${actor.username} 掷出 ${d} 点到 ${next} 格`;
+          if (next === 100) {
+            actor.score += 50;
+            return msg + "，率先冲线(+50分)！";
+          }
+          if (localGame.bombCell && next === localGame.bombCell) {
+            localGame.bombCell = null;
+            actor.pos = Math.max(1, actor.pos - 12);
+            actor.score = Math.max(5, actor.score - 25);
+            msg += `，💥踩中隐藏炸弹退至 ${actor.pos} 格(-25分)`;
+          } else if (CONFIG.ladders[next]) {
+            actor.pos = CONFIG.ladders[next];
+            actor.score += 25;
+            msg += `，🪜爬梯到 ${actor.pos} 格(+25分)`;
+          } else if (CONFIG.snakes[next]) {
+            actor.pos = CONFIG.snakes[next];
+            actor.score = Math.max(5, actor.score - 15);
+            msg += `，🐍滑落到 ${actor.pos} 格(-15分)`;
+          } else if (CONFIG.chests.includes(next)) {
+            actor.score += 30;
+            msg += "，🎁开宝箱(+30分)";
+          } else if (CONFIG.muds.includes(next)) {
+            actor.skip = true;
+            msg += "，🌀踩泥潭下轮暂停";
+          }
+          return msg;
+        };
+
+        let log = stepOne(localGame.me);
+        if (localGame.me.pos < 100) {
+          log += " ｜ " + stepOne(localGame.opp);
+        }
+        localGame.lastLog = log;
+      }
+
+      const total = localGame.me.score + localGame.opp.score;
+      const ratio = Math.round((localGame.me.score / total) * 100);
+      const finished = localGame.me.pos === 100 || localGame.opp.pos === 100;
+      renderView({
+        phase: finished ? "finished" : "playing",
+        pool: localGame.pool,
+        isMyTurn: !finished,
+        lastLog: localGame.lastLog,
+        me: { ...localGame.me, ratio, estReward: Math.floor((localGame.pool * localGame.me.score) / total) },
+        opp: { ...localGame.opp, ratio: 100 - ratio }
+      });
+    }
+
+    function resetLocalDemo() {
+      if (!hbReady) runLocalEngine("join");
+    }
+
+    async function dispatchCmd(cmd) {
+      if (isBusy) return;
+      isBusy = true;
+      const diceBox = document.getElementById("dice-box");
+      if (cmd === "roll") diceBox.classList.add("rolling");
+
+      try {
+        if (hbReady && window.hb && typeof window.hb.submit === "function") {
+          const res = await window.hb.submit(cmd);
+          if (res?.player?.view?.data) {
+            renderView(res.player.view.data);
+          }
+        } else {
+          await new Promise((r) => setTimeout(r, cmd === "roll" ? 320 : 80));
+          runLocalEngine(cmd);
+        }
+      } finally {
+        diceBox.classList.remove("rolling");
+        isBusy = false;
+      }
+    }
+
+    document.getElementById("start-btn").addEventListener("click", () => dispatchCmd("join"));
+    document.getElementById("modal-ai-btn").addEventListener("click", () => dispatchCmd("ai"));
+    document.getElementById("modal-wait-btn").addEventListener("click", () => dispatchCmd("wait"));
+
+    drawBoard(CONFIG);
+
+    if (window.hb && typeof window.hb.ready === "function") {
+      window.hb.ready((ctx) => {
+        hbReady = true;
+        const uName = ctx?.user?.username || "我";
+        if (ctx?.player?.view?.data) {
+          renderView(ctx.player.view.data, uName);
+        } else {
+          document.getElementById("name-me").textContent = uName;
+        }
+      });
+      if (typeof window.hb.onUpdate === "function") {
+        window.hb.onUpdate((ctx) => {
+          if (ctx?.player?.view?.data) {
+            renderView(ctx.player.view.data);
+          }
+        });
+      }
+    }
+  </script>
+</body>
+</html>
