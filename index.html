@@ -28,6 +28,84 @@
       align-items: center;
       justify-content: center;
       padding: 14px;
+      overflow-x: hidden;
+    }
+
+    /* ================= 启动加载进度条遮罩 ================= */
+    #boot-loader {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 35%, #5c3618 0%, #2d1808 100%);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: #fff6e5;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    #boot-loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .boot-logo {
+      font-size: 56px;
+      margin-bottom: 10px;
+      animation: bootFloat 1.4s ease-in-out infinite alternate;
+    }
+    @keyframes bootFloat {
+      0% { transform: translateY(0) rotate(-4deg); }
+      100% { transform: translateY(-8px) rotate(4deg); }
+    }
+
+    .boot-title {
+      font-size: 26px;
+      font-weight: 900;
+      color: #ffd166;
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+      text-shadow: 0 3px 0 #1f1004;
+    }
+
+    .boot-desc {
+      font-size: 13px;
+      color: #e6cfa8;
+      margin-bottom: 22px;
+      font-weight: 700;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      max-width: 340px;
+      height: 18px;
+      background: #1f1004;
+      border: 2.5px solid #ffd166;
+      border-radius: 99px;
+      padding: 2px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #f39c12, #ffe270, #2ecc71);
+      transition: width 0.16s ease-out;
+    }
+
+    .progress-meta {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffd166;
+      margin-top: 8px;
     }
 
     .screen { display: none; width: 100%; }
@@ -106,7 +184,7 @@
       border-radius: 22px;
       padding: 20px 14px 18px;
       cursor: pointer;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
       position: relative;
       display: flex;
       flex-direction: column;
@@ -409,7 +487,6 @@
     .pawn.p2 { background: radial-gradient(circle at 30% 30%, #f5b041, #d35400); }
     .pawn.frozen { filter: grayscale(0.45); border-color: #ff4757; }
 
-    /* 移除耗费GPU的backdrop-filter，改用轻量半透明遮罩 */
     .dice-spotlight {
       position: absolute;
       inset: 0;
@@ -688,12 +765,26 @@
 </head>
 <body>
 
+  <!-- 启动加载与资源预缓存进度条 -->
+  <div id="boot-loader">
+    <div class="boot-logo">🎲</div>
+    <div class="boot-title">欢乐蛇梯棋 · 竞技版</div>
+    <div class="boot-desc" id="boot-step-txt">正在初始化音频引擎与棋盘资源...</div>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="boot-bar"></div>
+    </div>
+    <div class="progress-meta">
+      <span id="boot-cache-tag">资源预缓存中</span>
+      <span id="boot-pct">0%</span>
+    </div>
+  </div>
+
   <!-- 阶段 1：王者级选档大厅 -->
   <section class="screen active" id="screen-lobby">
     <div class="lobby-card">
       <div class="lobby-header">
         <span class="lobby-badge">🏆 排位分奖竞技场</span>
-        <span class="lobby-status" id="lobby-conn">连接中...</span>
+        <span class="lobby-status" id="lobby-conn">已就绪</span>
       </div>
       <h1 class="lobby-title">🎲 欢乐蛇梯棋</h1>
       <p class="lobby-sub" id="lobby-sub">请先选择挑战段位，点击「开始匹配」进入同段位对局！</p>
@@ -857,10 +948,10 @@
     const DICE_ICONS = ["🎲", "⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
 
     let selectedDiff = "normal";
-    let currentBoard = null;
     let boardSig = "";
     let soundOn = true;
     let audioCtx = null;
+    let audioUnlocked = false;
     let lastSoundAt = 0;
     let busy = false;
     let inHongbao = false;
@@ -874,36 +965,71 @@
     let renderChain = Promise.resolve();
     let localSim = null;
 
+    // 预缓存100格中心坐标表与DOM引用，避免每次重复计算与重建
+    const CELL_CENTER_CACHE = new Array(101);
+    const CELL_DOM_CACHE = new Array(101);
+
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-    function switchScreen(screenId) {
-      document.querySelectorAll(".screen").forEach((s) => {
-        if (s.id === screenId) s.classList.add("active");
-        else s.classList.remove("active");
-      });
-    }
+    function precomputeGridCache() {
+      const grid = document.getElementById("grid");
+      grid.innerHTML = "";
+      for (let r = 9; r >= 0; r--) {
+        for (let c = 0; c < 10; c++) {
+          const col = r % 2 === 0 ? c : 9 - c;
+          const num = r * 10 + col + 1;
+          CELL_CENTER_CACHE[num] = { x: (c + 0.5) * 10, y: ((9 - r) + 0.5) * 10 };
 
-    function selectDiff(diffKey) {
-      selectedDiff = diffKey;
-      document.querySelectorAll(".tier-item").forEach((el) => {
-        el.classList.toggle("selected", el.dataset.diff === diffKey);
-      });
-      const btn = document.getElementById("btn-lobby-match");
-      if (btn) {
-        btn.textContent = `⚔️ 开始匹配 (${DIFF_NAMES[diffKey].replace(/^[^\s]+\s/, "")})`;
+          const cell = document.createElement("div");
+          cell.className = "cell" + ((r + c) % 2 === 1 ? " alt" : "");
+          if (num === 1) cell.classList.add("start");
+          if (num === 100) cell.classList.add("goal");
+          cell.innerHTML = `<span class="cell-num">${num}</span>`;
+          grid.appendChild(cell);
+          CELL_DOM_CACHE[num] = cell;
+        }
       }
     }
 
-    // 清脆低占用 WebAudio 音效引擎（带防重叠限流，彻底消除爆音与杂音）
+    function cellCenter(cell) {
+      const idx = Math.max(1, Math.min(100, cell));
+      return CELL_CENTER_CACHE[idx] || { x: 5, y: 95 };
+    }
+
+    // 浏览器首次手势立即无声预热解锁 AudioContext，彻底解决首次点击没声音
+    function unlockAudioEngine() {
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        if (audioCtx && !audioUnlocked) {
+          const buf = audioCtx.createBuffer(1, 1, 22050);
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+          src.connect(audioCtx.destination);
+          src.start(0);
+          audioUnlocked = true;
+        }
+      } catch (e) {}
+    }
+
+    ["pointerdown", "touchstart", "click", "keydown"].forEach((evt) => {
+      window.addEventListener(evt, unlockAudioEngine, { passive: true });
+    });
+
     function playSound(type) {
       if (!soundOn) return;
+      unlockAudioEngine();
       const nowPerf = performance.now();
       if (type === "dice_tick" && nowPerf - lastSoundAt < 75) return;
       lastSoundAt = nowPerf;
 
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
+        if (!audioCtx) return;
         const t = audioCtx.currentTime;
 
         const tone = (freq, endFreq, dur, wave = "sine", vol = 0.14, delay = 0) => {
@@ -915,7 +1041,7 @@
             osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t + delay + dur);
           }
           gain.gain.setValueAtTime(0.001, t + delay);
-          gain.gain.linearRampToValueAtTime(vol, t + delay + 0.012);
+          gain.gain.linearRampToValueAtTime(vol, t + delay + 0.01);
           gain.gain.exponentialRampToValueAtTime(0.001, t + delay + dur);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
@@ -923,7 +1049,9 @@
           osc.stop(t + delay + dur + 0.01);
         };
 
-        if (type === "dice_tick") {
+        if (type === "click") {
+          tone(760, 980, 0.06, "sine", 0.12);
+        } else if (type === "dice_tick") {
           tone(680, 520, 0.045, "sine", 0.09);
         } else if (type === "dice_done") {
           tone(587, 880, 0.14, "triangle", 0.16);
@@ -932,7 +1060,7 @@
           tone(880, 880, 0.12, "triangle", 0.15, 0.07);
           tone(1174, 1174, 0.2, "triangle", 0.17, 0.14);
         } else if (type === "hop") {
-          tone(420, 620, 0.09, "sine", 0.11);
+          tone(440, 640, 0.09, "sine", 0.12);
         } else if (type === "ladder" || type === "reward") {
           tone(523, 523, 0.1, "triangle", 0.14, 0);
           tone(659, 659, 0.1, "triangle", 0.14, 0.06);
@@ -948,7 +1076,27 @@
     document.getElementById("sound-toggle").addEventListener("click", (e) => {
       soundOn = !soundOn;
       e.target.textContent = soundOn ? "🔊 音效开" : "🔇 静音";
+      if (soundOn) playSound("click");
     });
+
+    function switchScreen(screenId) {
+      document.querySelectorAll(".screen").forEach((s) => {
+        if (s.id === screenId) s.classList.add("active");
+        else s.classList.remove("active");
+      });
+    }
+
+    function selectDiff(diffKey) {
+      playSound("click");
+      selectedDiff = diffKey;
+      document.querySelectorAll(".tier-item").forEach((el) => {
+        el.classList.toggle("selected", el.dataset.diff === diffKey);
+      });
+      const btn = document.getElementById("btn-lobby-match");
+      if (btn) {
+        btn.textContent = `⚔️ 开始匹配 (${DIFF_NAMES[diffKey].replace(/^[^\s]+\s/, "")})`;
+      }
+    }
 
     const fxCanvas = document.getElementById("fx-canvas");
     const fxCtx = fxCanvas.getContext("2d");
@@ -975,8 +1123,8 @@
       };
       const colors = paletteMap[mode] || paletteMap.reward;
 
-      for (let i = 0; i < 24; i++) {
-        const angle = (Math.PI * 2 * i) / 24;
+      for (let i = 0; i < 22; i++) {
+        const angle = (Math.PI * 2 * i) / 22;
         const speed = 2.5 + Math.random() * 5;
         particles.push({
           x: cx, y: cy,
@@ -1047,25 +1195,15 @@
         bigDice.classList.add("six-glow");
         label.textContent = `🔥 ${actorName} 掷出 6 点！奖励连投一次！`;
         playSound("bonus_six");
-        await sleep(600);
+        await sleep(580);
       } else {
         label.textContent = `${actorName} 掷出了 ${finalVal} 点！`;
         playSound("dice_done");
-        await sleep(380);
+        await sleep(360);
       }
       spot.classList.remove("active");
     }
 
-    function cellCenter(cell) {
-      const idx = Math.max(1, Math.min(100, cell)) - 1;
-      const rBot = Math.floor(idx / 10);
-      const cRaw = idx % 10;
-      const col = rBot % 2 === 0 ? cRaw : 9 - cRaw;
-      const row = 9 - rBot;
-      return { x: (col + 0.5) * 10, y: (row + 0.5) * 10 };
-    }
-
-    // 严格按照真实轨迹跳跃（fromCell -> landedPos -> finalPos），彻底解决乱跳与卡顿
     async function movePawnAccurate(pawnEl, fromCell, landedCell, finalCell, offsetX, actorName, isMyAction, lastEvent) {
       const start = Math.max(1, Math.min(100, fromCell));
       const landed = Math.max(1, Math.min(100, landedCell));
@@ -1102,7 +1240,7 @@
         triggerParticles(landed, "bomb");
         showBanner("💥 踩中隐藏炸弹(-25分)！原地停赛 2 局！", "bomb-style");
       } else if (landed !== end) {
-        await sleep(180);
+        await sleep(160);
         if (end > landed) {
           playSound("ladder");
           triggerParticles(landed, "reward");
@@ -1114,7 +1252,7 @@
         const finalPt = cellCenter(end);
         pawnEl.style.left = `${finalPt.x + offsetX}%`;
         pawnEl.style.top = `${finalPt.y}%`;
-        await sleep(260);
+        await sleep(250);
       } else if (lastEvent === "chest") {
         playSound("reward");
         triggerParticles(end, "reward");
@@ -1134,9 +1272,9 @@
       pawnEl.style.top = `${finalPt.y}%`;
     }
 
+    // 复用预缓存的 100 个格子 DOM，只更新徽章图标，零重复创建开销
     function buildBoard(cfg) {
       if (!cfg) return;
-      currentBoard = cfg;
       const newSig = JSON.stringify({
         l: cfg.ladders,
         s: cfg.snakes,
@@ -1148,26 +1286,25 @@
       boardSig = newSig;
 
       const explodedSet = new Set(cfg.explodedBombs || []);
-      const grid = document.getElementById("grid");
-      grid.innerHTML = "";
-      for (let r = 9; r >= 0; r--) {
-        for (let c = 0; c < 10; c++) {
-          const col = r % 2 === 0 ? c : 9 - c;
-          const num = r * 10 + col + 1;
-          const cell = document.createElement("div");
-          cell.className = "cell" + ((r + c) % 2 === 1 ? " alt" : "");
-          if (num === 1) cell.classList.add("start");
-          if (num === 100) cell.classList.add("goal");
-          if (explodedSet.has(num)) cell.classList.add("bombed");
+      const chestSet = new Set(cfg.chests || []);
+      const mudSet = new Set(cfg.muds || []);
 
-          let badge = "";
-          if (num === 100) badge = "👑";
-          else if (explodedSet.has(num)) badge = "💥";
-          else if ((cfg.chests || []).includes(num)) badge = "🎁";
-          else if ((cfg.muds || []).includes(num)) badge = "🌀";
+      for (let num = 1; num <= 100; num++) {
+        const cell = CELL_DOM_CACHE[num];
+        if (!cell) continue;
+        cell.classList.toggle("bombed", explodedSet.has(num));
+        let badge = "";
+        if (num === 100) badge = "👑";
+        else if (explodedSet.has(num)) badge = "💥";
+        else if (chestSet.has(num)) badge = "🎁";
+        else if (mudSet.has(num)) badge = "🌀";
 
-          cell.innerHTML = `<span class="cell-num">${num}</span>${badge ? `<span class="cell-badge">${badge}</span>` : ""}`;
-          grid.appendChild(cell);
+        const oldBadge = cell.querySelector(".cell-badge");
+        if (badge) {
+          if (oldBadge) oldBadge.textContent = badge;
+          else cell.insertAdjacentHTML("beforeend", `<span class="cell-badge">${badge}</span>`);
+        } else if (oldBadge) {
+          oldBadge.remove();
         }
       }
 
@@ -1286,7 +1423,6 @@
       oppTurnTimer = setInterval(updateBtn, 1000);
     }
 
-    // 串行渲染入口：去重 + 排队执行，彻底消除多轮询并发动画卡顿与音效重叠
     function enqueueUpdateScreen(data) {
       if (!data) return renderChain;
       const sig = JSON.stringify({
@@ -1562,7 +1698,7 @@
         switchScreen("screen-matching");
         document.getElementById("match-tier-label").textContent = `${DIFF_NAMES[selectedDiff]} · 同段位匹配中`;
         document.getElementById("match-timer-txt").textContent = "正在匹配对手...";
-        await sleep(500);
+        await sleep(450);
         initLocalSim(selectedDiff);
         await pushLocalView();
         return;
@@ -1582,7 +1718,7 @@
         await pushLocalView();
 
         while (localSim.turn === 1 && localSim.me.pos < 100 && localSim.opp.pos < 100) {
-          await sleep(400);
+          await sleep(360);
           const r2 = stepLocalActor(localSim.opp);
           localSim.lastLog = r2.text;
           if (!r2.extra && localSim.opp.pos < 100) localSim.turn = 0;
@@ -1608,11 +1744,13 @@
     }
 
     function startMatchmaking() {
+      playSound("click");
       sendAction("join");
     }
 
     async function sendAction(cmd) {
       if (busy) return;
+      unlockAudioEngine();
       busy = true;
       const lobbyBtn = document.getElementById("btn-lobby-match");
       if (lobbyBtn) lobbyBtn.disabled = true;
@@ -1657,49 +1795,76 @@
       }
     }
 
-    (async function initSdk() {
+    // 启动进度条 + 资源预缓存引导流程
+    (async function bootApp() {
+      const bar = document.getElementById("boot-bar");
+      const pct = document.getElementById("boot-pct");
+      const stepTxt = document.getElementById("boot-step-txt");
+      const cacheTag = document.getElementById("boot-cache-tag");
+      const loader = document.getElementById("boot-loader");
       const connPill = document.getElementById("lobby-conn");
-      if (!window.hb || typeof window.hb.ready !== "function") {
-        connPill.textContent = "独立试玩模式";
-        return;
-      }
-      try {
-        const info = await window.hb.ready();
-        inHongbao = true;
-        connPill.textContent = "已连接红包站";
-        if (info?.user?.username) {
-          document.getElementById("lobby-sub").textContent = `欢迎 ${info.user.username}！请选择段位后点击「开始匹配」`;
-        }
-        if (info?.hongbao?.unit) {
-          hongbaoUnit = info.hongbao.unit;
-        }
 
-        window.hb.on("myView", (mv) => {
-          if (mv?.data && !busy) {
-            enqueueUpdateScreen(mv.data);
+      const setProgress = (p, text, tag) => {
+        bar.style.width = `${p}%`;
+        pct.textContent = `${p}%`;
+        if (text) stepTxt.textContent = text;
+        if (tag) cacheTag.textContent = tag;
+      };
+
+      setProgress(25, "正在预计算 100 格蛇梯棋盘坐标与格子缓存...", "棋盘缓存 1/3");
+      await sleep(90);
+      precomputeGridCache();
+
+      setProgress(60, "正在预热低延迟 WebAudio 音效合成器...", "音效引擎 2/3");
+      await sleep(90);
+      unlockAudioEngine();
+
+      setProgress(85, "正在连接竞技大厅并同步对局状态...", "网络同步 3/3");
+      if (window.hb && typeof window.hb.ready === "function") {
+        try {
+          const info = await window.hb.ready();
+          inHongbao = true;
+          connPill.textContent = "已连接红包站";
+          if (info?.user?.username) {
+            document.getElementById("lobby-sub").textContent = `欢迎 ${info.user.username}！请选择段位后点击「开始匹配」`;
           }
-        });
+          if (info?.hongbao?.unit) {
+            hongbaoUnit = info.hongbao.unit;
+          }
 
-        setInterval(async () => {
-          if (busy || !inHongbao) return;
-          const activeScreen = document.querySelector(".screen.active")?.id;
-          if (activeScreen === "screen-lobby") return;
-          try {
-            const mv = await window.hb.myView();
-            if (mv?.data) {
+          window.hb.on("myView", (mv) => {
+            if (mv?.data && !busy) {
               enqueueUpdateScreen(mv.data);
             }
-          } catch (e) {}
-        }, 3500);
+          });
 
-        const existingView = await window.hb.myView();
-        if (existingView?.data && existingView.data.phase && existingView.data.phase !== "lobby") {
-          await enqueueUpdateScreen(existingView.data);
+          setInterval(async () => {
+            if (busy || !inHongbao) return;
+            const activeScreen = document.querySelector(".screen.active")?.id;
+            if (activeScreen === "screen-lobby") return;
+            try {
+              const mv = await window.hb.myView();
+              if (mv?.data) {
+                enqueueUpdateScreen(mv.data);
+              }
+            } catch (e) {}
+          }, 3500);
+
+          const existingView = await window.hb.myView();
+          if (existingView?.data && existingView.data.phase && existingView.data.phase !== "lobby") {
+            await enqueueUpdateScreen(existingView.data);
+          }
+        } catch (e) {
+          inHongbao = false;
+          connPill.textContent = "独立试玩模式";
         }
-      } catch (e) {
-        inHongbao = false;
+      } else {
         connPill.textContent = "独立试玩模式";
       }
+
+      setProgress(100, "加载完成！祝你把把掷出 6 点！", "已就绪");
+      await sleep(160);
+      loader.classList.add("hidden");
     })();
   </script>
 </body>
