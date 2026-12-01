@@ -462,30 +462,49 @@
       z-index: 4;
     }
 
+    /* 棋盘上的头像棋子 */
     .pawn {
       position: absolute;
-      width: 7.4%;
-      height: 7.4%;
+      width: 8%;
+      height: 8%;
       border-radius: 50%;
       transform: translate(-50%, -50%) scale(1);
       transition: left 0.22s ease-out, top 0.22s ease-out, transform 0.16s ease-out;
       will-change: left, top, transform;
       border: 3px solid #fff;
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.65);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
+      font-size: 15px;
       font-weight: 900;
       color: #fff;
-      text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+      background: linear-gradient(135deg, #6c5ce7, #341f97);
+      overflow: hidden;
       z-index: 20;
       pointer-events: none;
     }
+    .pawn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .pawn.ai-pawn {
+      background: linear-gradient(135deg, #dfe6e9, #b2bec3);
+      font-size: 18px;
+    }
+    .pawn.me-ring {
+      border-color: #ffd166;
+      box-shadow: 0 0 0 2.5px #5c3a18, 0 5px 12px rgba(0,0,0,0.45);
+      z-index: 22;
+    }
+    .pawn.opp-ring {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px #5c3a18, 0 4px 10px rgba(0,0,0,0.4);
+    }
     .pawn.hop { transform: translate(-50%, -78%) scale(1.22); }
-    .pawn.p1 { background: radial-gradient(circle at 30% 30%, #58d68d, #1e8449); }
-    .pawn.p2 { background: radial-gradient(circle at 30% 30%, #f5b041, #d35400); }
-    .pawn.frozen { filter: grayscale(0.45); border-color: #ff4757; }
+    .pawn.frozen { filter: grayscale(0.55); border-color: #ff4757; }
 
     .dice-spotlight {
       position: absolute;
@@ -648,13 +667,45 @@
       font-size: 14px;
       font-weight: 800;
     }
-    .badge-dot {
-      width: 12px;
-      height: 12px;
+    .player-id-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .avatar-circle {
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
-      display: inline-block;
-      margin-right: 6px;
-      border: 2px solid #fff;
+      border: 2px solid var(--wood-dark);
+      background: linear-gradient(135deg, #74b9ff, #0984e3);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .avatar-circle.ai-avatar {
+      background: #eef2f5;
+      font-size: 17px;
+    }
+    .role-chip {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: rgba(92, 58, 24, 0.12);
+      color: #5c3a18;
+      font-weight: 800;
+      flex-shrink: 0;
     }
     .turn-tag {
       font-size: 11px;
@@ -663,6 +714,7 @@
       padding: 2px 8px;
       border-radius: 8px;
       display: none;
+      flex-shrink: 0;
     }
     .p-box.turn .turn-tag { display: inline-block; }
 
@@ -671,7 +723,7 @@
       justify-content: space-between;
       font-size: 13px;
       color: #7a5c3c;
-      margin-top: 5px;
+      margin-top: 6px;
     }
 
     .split-box {
@@ -690,12 +742,12 @@
     }
     .split-track {
       height: 9px;
-      background: #e67e22;
+      background: #dcdde1;
       border-radius: 99px;
       overflow: hidden;
       border: 1.5px solid var(--wood-dark);
     }
-    .split-fill { height: 100%; background: #2ecc71; transition: width 0.35s ease; }
+    .split-fill { height: 100%; background: linear-gradient(90deg, #f39c12, #2ecc71); transition: width 0.35s ease; }
 
     .action-zone { display: flex; flex-direction: column; gap: 9px; }
     .log-box {
@@ -739,11 +791,23 @@
       font-weight: 900;
       cursor: pointer;
       box-shadow: 0 4px 0 var(--wood-dark);
-      transition: transform 0.1s;
+      transition: transform 0.1s, background 0.2s, color 0.2s;
     }
     .btn-full { width: 100%; }
     .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--wood-dark); }
-    .btn:disabled { opacity: 0.52; cursor: not-allowed; }
+    .btn:disabled { cursor: not-allowed; }
+
+    /* 彻底置灰的对手回合禁用按钮样式 */
+    .btn-disabled-gray,
+    .btn-disabled-gray:disabled {
+      background: #dcdde1 !important;
+      color: #7f8fa6 !important;
+      border-color: #a4b0be !important;
+      box-shadow: 0 3px 0 #a4b0be !important;
+      opacity: 1 !important;
+      cursor: not-allowed !important;
+    }
+
     .btn-green { background: linear-gradient(180deg, #3ee082, #27ae60); color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,0.25); }
     .btn-gold { background: linear-gradient(180deg, #ffeaa7, #f1c40f); color: #4a2c0a; }
     .btn-orange { background: linear-gradient(180deg, #f7b046, #e67e22); color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,0.25); }
@@ -861,8 +925,8 @@
         <div class="board-inner" id="board-inner">
           <div class="grid" id="grid"></div>
           <svg id="svg-layer" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
-          <div class="pawn p1" id="pawn-me" style="left:5%;top:95%;">我</div>
-          <div class="pawn p2" id="pawn-opp" style="left:7%;top:95%;">敌</div>
+          <div class="pawn me-ring" id="pawn-me" style="left:5%;top:95%;">我</div>
+          <div class="pawn opp-ring" id="pawn-opp" style="left:7%;top:95%;">🤖</div>
 
           <canvas id="fx-canvas" width="400" height="400"></canvas>
 
@@ -890,7 +954,11 @@
           <div class="player-list" style="margin-top:10px;">
             <div class="p-box turn" id="box-me">
               <div class="p-header">
-                <span><i class="badge-dot" style="background:#2ecc71"></i><span id="me-name">我 (绿方)</span></span>
+                <div class="player-id-wrap">
+                  <span class="avatar-circle" id="me-avatar">我</span>
+                  <span id="me-name">我</span>
+                  <span class="role-chip">我方</span>
+                </div>
                 <span class="turn-tag">行动中</span>
               </div>
               <div class="p-meta">
@@ -901,7 +969,11 @@
 
             <div class="p-box" id="box-opp">
               <div class="p-header">
-                <span><i class="badge-dot" style="background:#e67e22"></i><span id="opp-name">对手 (橙方)</span></span>
+                <div class="player-id-wrap">
+                  <span class="avatar-circle ai-avatar" id="opp-avatar">🤖</span>
+                  <span id="opp-name">对手</span>
+                  <span class="role-chip" id="opp-role-chip">对手</span>
+                </div>
                 <span class="turn-tag">行动中</span>
               </div>
               <div class="p-meta">
@@ -956,6 +1028,7 @@
     let busy = false;
     let inHongbao = false;
     let hongbaoUnit = "";
+    let sdkUserAvatar = "";
     let waitCountdownTimer = null;
     let oppTurnTimer = null;
     let joinedTimestamp = null;
@@ -965,11 +1038,35 @@
     let renderChain = Promise.resolve();
     let localSim = null;
 
-    // 预缓存100格中心坐标表与DOM引用，避免每次重复计算与重建
     const CELL_CENTER_CACHE = new Array(101);
     const CELL_DOM_CACHE = new Array(101);
 
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    // 渲染头像（机器人显示 🤖，真人优先显示头像图片，加载失败自动回退首字）
+    function renderActorAvatar(containerEl, { avatarUrl, username, isAi, isPawn = false }) {
+      if (!containerEl) return;
+      if (isAi) {
+        containerEl.classList.add(isPawn ? "ai-pawn" : "ai-avatar");
+        containerEl.innerHTML = "🤖";
+        return;
+      }
+      containerEl.classList.remove("ai-pawn", "ai-avatar");
+      const fallbackChar = escapeHtml((username || "玩").trim().slice(0, 1).toUpperCase());
+      const finalUrl = avatarUrl || "";
+      if (finalUrl) {
+        const safeUrl = escapeHtml(finalUrl);
+        containerEl.innerHTML = `<img src="${safeUrl}" alt="" onerror="this.parentNode.textContent='${fallbackChar}'" />`;
+      } else {
+        containerEl.textContent = fallbackChar;
+      }
+    }
 
     function precomputeGridCache() {
       const grid = document.getElementById("grid");
@@ -996,7 +1093,6 @@
       return CELL_CENTER_CACHE[idx] || { x: 5, y: 95 };
     }
 
-    // 浏览器首次手势立即无声预热解锁 AudioContext，彻底解决首次点击没声音
     function unlockAudioEngine() {
       try {
         if (!audioCtx) {
@@ -1272,7 +1368,6 @@
       pawnEl.style.top = `${finalPt.y}%`;
     }
 
-    // 复用预缓存的 100 个格子 DOM，只更新徽章图标，零重复创建开销
     function buildBoard(cfg) {
       if (!cfg) return;
       const newSig = JSON.stringify({
@@ -1402,17 +1497,24 @@
       }, 1000);
     }
 
-    function startOppTurnMonitor(oppName, updatedAtMs) {
+    // 对手回合：投掷按钮彻底置灰禁用，满45秒后解锁红色弃权按钮
+    function startOppTurnMonitor(oppName, isAi, updatedAtMs) {
       if (oppTurnTimer) clearInterval(oppTurnTimer);
+      const btnArea = document.getElementById("btn-area");
+
+      if (isAi) {
+        btnArea.innerHTML = `<button class="btn btn-disabled-gray btn-full" disabled type="button">🤖 机器人行动中...</button>`;
+        return;
+      }
+
       const updateBtn = async () => {
         if (busy) return;
-        const btnArea = document.getElementById("btn-area");
         const nowMs = (inHongbao && window.hb?.now) ? await window.hb.now() : Date.now();
         const elapsedSec = Math.floor((nowMs - (updatedAtMs || nowMs)) / 1000);
         const leftSec = Math.max(0, 45 - elapsedSec);
 
         if (leftSec > 0) {
-          btnArea.innerHTML = `<button class="btn btn-orange btn-full" disabled type="button">⏳ 等待 ${oppName} 掷骰 (${leftSec}s 后可判弃权)</button>`;
+          btnArea.innerHTML = `<button class="btn btn-disabled-gray btn-full" disabled type="button">⏳ 对手回合中 (${leftSec}s)</button>`;
         } else {
           clearInterval(oppTurnTimer);
           oppTurnTimer = null;
@@ -1490,13 +1592,28 @@
       const logEl = document.getElementById("log-text");
 
       const { me, opp, isMyTurn, phase, lastLog, pool, updatedAt, diffLabel } = data;
+      const myAvatarUrl = me.avatar || sdkUserAvatar || "";
+      const oppIsAi = !!opp.isAi;
+
+      // 同步双方头像（卡片 + 棋盘棋子）
+      renderActorAvatar(document.getElementById("me-avatar"), { avatarUrl: myAvatarUrl, username: me.username, isAi: false });
+      renderActorAvatar(document.getElementById("opp-avatar"), { avatarUrl: opp.avatar, username: opp.username, isAi: oppIsAi });
+      renderActorAvatar(pawnMe, { avatarUrl: myAvatarUrl, username: me.username, isAi: false, isPawn: true });
+      renderActorAvatar(pawnOpp, { avatarUrl: opp.avatar, username: opp.username, isAi: oppIsAi, isPawn: true });
+
       document.getElementById("arena-diff-pill").textContent = diffLabel || DIFF_NAMES[selectedDiff];
-      document.getElementById("me-name").textContent = `${me.username} (绿方)`;
-      document.getElementById("opp-name").textContent = `${opp.username} (橙方)`;
+      document.getElementById("me-name").textContent = me.username;
+      document.getElementById("opp-name").textContent = opp.username;
+      document.getElementById("opp-role-chip").textContent = oppIsAi ? "🤖 AI" : "对手";
       document.getElementById("pool-val").textContent = `${(pool / 100).toFixed(2)} ${hongbaoUnit}`.trim();
       document.getElementById("box-me").classList.toggle("turn", isMyTurn && phase === "playing");
       document.getElementById("box-opp").classList.toggle("turn", !isMyTurn && phase === "playing");
       logEl.textContent = lastLog || "对局进行中";
+
+      // 进入对手回合瞬间立刻把按钮置灰禁用，防止动画期间误触
+      if (phase === "playing" && !isMyTurn) {
+        btnArea.innerHTML = `<button class="btn btn-disabled-gray btn-full" disabled type="button">⏳ 对手回合中...</button>`;
+      }
 
       const same = me.pos === opp.pos;
       pawnMe.classList.toggle("frozen", (me.skipTurns || 0) > 0);
@@ -1511,11 +1628,11 @@
         }
         const startC = me.fromPos || lastPosMe;
         const landedC = me.landedPos || me.pos;
-        await movePawnAccurate(pawnMe, startC, landedC, me.pos, same ? -1.6 : 0, me.username, true, me.lastEvent);
+        await movePawnAccurate(pawnMe, startC, landedC, me.pos, same ? -1.8 : 0, me.username, true, me.lastEvent);
         lastPosMe = me.pos;
       } else {
         const pt = cellCenter(me.pos);
-        pawnMe.style.left = `${pt.x + (same ? -1.6 : 0)}%`;
+        pawnMe.style.left = `${pt.x + (same ? -1.8 : 0)}%`;
         pawnMe.style.top = `${pt.y}%`;
       }
 
@@ -1525,11 +1642,11 @@
         }
         const startC = opp.fromPos || lastPosOpp;
         const landedC = opp.landedPos || opp.pos;
-        await movePawnAccurate(pawnOpp, startC, landedC, opp.pos, same ? 1.6 : 0, opp.username, false, opp.lastEvent);
+        await movePawnAccurate(pawnOpp, startC, landedC, opp.pos, same ? 1.8 : 0, opp.username, false, opp.lastEvent);
         lastPosOpp = opp.pos;
       } else {
         const pt = cellCenter(opp.pos);
-        pawnOpp.style.left = `${pt.x + (same ? 1.6 : 0)}%`;
+        pawnOpp.style.left = `${pt.x + (same ? 1.8 : 0)}%`;
         pawnOpp.style.top = `${pt.y}%`;
       }
 
@@ -1558,7 +1675,7 @@
           btnArea.innerHTML = `<button class="btn btn-green btn-full" type="button" onclick="sendAction('roll')">🎲 轮到我掷骰子</button>`;
         }
       } else {
-        startOppTurnMonitor(opp.username, updatedAt || Date.now());
+        startOppTurnMonitor(opp.username, oppIsAi, updatedAt || Date.now());
       }
     }
 
@@ -1623,8 +1740,8 @@
         pool: Math.round(500 * multMap[diffKey]),
         turn: 0,
         board: { difficulty: diffKey, diffLabel: DIFF_NAMES[diffKey], exact100, ladders, snakes, chests, muds, bombs, explodedBombs: [] },
-        me: { username: "我", pos: 1, fromPos: 1, landedPos: 1, score: 20, skipTurns: 0, lastDice: null, lastEvent: null },
-        opp: { username: "聪明小机器人", isAi: true, pos: 1, fromPos: 1, landedPos: 1, score: 20, skipTurns: 0, lastDice: null, lastEvent: null },
+        me: { username: "我", avatar: sdkUserAvatar || "", pos: 1, fromPos: 1, landedPos: 1, score: 20, skipTurns: 0, lastDice: null, lastEvent: null },
+        opp: { username: "聪明小机器人", avatar: "", isAi: true, pos: 1, fromPos: 1, landedPos: 1, score: 20, skipTurns: 0, lastDice: null, lastEvent: null },
         lastLog: `匹配成功！【${DIFF_NAMES[diffKey]}】地图已生成，请你先掷骰子！`
       };
       lastPosMe = 1;
@@ -1795,7 +1912,6 @@
       }
     }
 
-    // 启动进度条 + 资源预缓存引导流程
     (async function bootApp() {
       const bar = document.getElementById("boot-bar");
       const pct = document.getElementById("boot-pct");
@@ -1825,6 +1941,9 @@
           const info = await window.hb.ready();
           inHongbao = true;
           connPill.textContent = "已连接红包站";
+          if (info?.user?.avatar || info?.user?.avatarUrl) {
+            sdkUserAvatar = info.user.avatar || info.user.avatarUrl;
+          }
           if (info?.user?.username) {
             document.getElementById("lobby-sub").textContent = `欢迎 ${info.user.username}！请选择段位后点击「开始匹配」`;
           }
