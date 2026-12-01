@@ -1049,7 +1049,6 @@
       }[m]));
     }
 
-    // 渲染头像（机器人显示 🤖，真人优先显示头像图片，加载失败自动回退首字）
     function renderActorAvatar(containerEl, { avatarUrl, username, isAi, isPawn = false }) {
       if (!containerEl) return;
       if (isAi) {
@@ -1497,7 +1496,6 @@
       }, 1000);
     }
 
-    // 对手回合：投掷按钮彻底置灰禁用，满45秒后解锁红色弃权按钮
     function startOppTurnMonitor(oppName, isAi, updatedAtMs) {
       if (oppTurnTimer) clearInterval(oppTurnTimer);
       const btnArea = document.getElementById("btn-area");
@@ -1595,7 +1593,6 @@
       const myAvatarUrl = me.avatar || sdkUserAvatar || "";
       const oppIsAi = !!opp.isAi;
 
-      // 同步双方头像（卡片 + 棋盘棋子）
       renderActorAvatar(document.getElementById("me-avatar"), { avatarUrl: myAvatarUrl, username: me.username, isAi: false });
       renderActorAvatar(document.getElementById("opp-avatar"), { avatarUrl: opp.avatar, username: opp.username, isAi: oppIsAi });
       renderActorAvatar(pawnMe, { avatarUrl: myAvatarUrl, username: me.username, isAi: false, isPawn: true });
@@ -1610,7 +1607,6 @@
       document.getElementById("box-opp").classList.toggle("turn", !isMyTurn && phase === "playing");
       logEl.textContent = lastLog || "对局进行中";
 
-      // 进入对手回合瞬间立刻把按钮置灰禁用，防止动画期间误触
       if (phase === "playing" && !isMyTurn) {
         btnArea.innerHTML = `<button class="btn btn-disabled-gray btn-full" disabled type="button">⏳ 对手回合中...</button>`;
       }
@@ -1622,7 +1618,7 @@
       const meGotExtraRoll = me.lastEvent === "extra" && isMyTurn && phase === "playing";
       const oppGotExtraRoll = opp.lastEvent === "extra" && !isMyTurn && phase === "playing";
 
-      if (me.pos !== lastPosMe || me.lastEvent === "bomb") {
+      if (me.pos !== lastPosMe || me.lastEvent === "bomb" || me.lastEvent === "bounce") {
         if (me.lastDice >= 1 && me.lastDice <= 6) {
           await showDiceSpotlight(me.username, me.lastDice, meGotExtraRoll);
         }
@@ -1636,7 +1632,11 @@
         pawnMe.style.top = `${pt.y}%`;
       }
 
-      if (opp.pos !== lastPosOpp || opp.lastEvent === "bomb") {
+      if (opp.pos !== lastPosOpp || opp.lastEvent === "bomb" || opp.lastEvent === "bounce") {
+        if (opp.aiBonusRoll) {
+          showBanner(`🔥 ${opp.username} 刚刚掷出 6 点连投！`, "bonus-style");
+          await sleep(420);
+        }
         if (opp.lastDice >= 1 && opp.lastDice <= 6) {
           await showDiceSpotlight(opp.username, opp.lastDice, oppGotExtraRoll);
         }
@@ -1756,11 +1756,19 @@
       actor.lastDice = d;
       actor.lastEvent = "move";
       let raw = start + d;
-      let next = raw >= 100 ? (b.exact100 && raw > 100 ? 100 - (raw - 100) : 100) : raw;
+      let next = raw;
+      if (raw >= 100) {
+        if (b.exact100 && raw > 100) {
+          next = 100 - (raw - 100);
+          actor.lastEvent = "bounce";
+        } else {
+          next = 100;
+        }
+      }
       actor.landedPos = next;
       actor.score += Math.abs(next - start) * 2;
       actor.pos = next;
-      let text = `${actor.username} 掷出 ${d} 点前进至 ${next} 格`;
+      let text = `${actor.username} 掷出 ${d} 点${actor.lastEvent === "bounce" ? "反弹至" : "前进至"} ${next} 格`;
       if (next === 100) { actor.score += 50; actor.lastEvent = "win"; return { text: text + "，率先冲线！", extra: false }; }
       const bIdx = b.bombs.indexOf(next);
       if (bIdx !== -1) {
@@ -1902,7 +1910,7 @@
           await runLocalTurn(finalCmd);
         }
       } catch (err) {
-        document.getElementById("log-text").textContent = "网络或操作异常，请重试";
+        document.getElementById("log-text").textContent = "⚠️ 网络波动，请点击重试";
       } finally {
         clearTimeout(unlockTimer);
         busy = false;
@@ -1911,6 +1919,22 @@
         }
       }
     }
+
+    async function syncActiveViewNow() {
+      if (busy || !inHongbao || document.hidden) return;
+      const activeScreen = document.querySelector(".screen.active")?.id;
+      if (activeScreen === "screen-lobby") return;
+      try {
+        const mv = await window.hb.myView();
+        if (mv?.data) {
+          enqueueUpdateScreen(mv.data);
+        }
+      } catch (e) {}
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) syncActiveViewNow();
+    });
 
     (async function bootApp() {
       const bar = document.getElementById("boot-bar");
@@ -1957,17 +1981,7 @@
             }
           });
 
-          setInterval(async () => {
-            if (busy || !inHongbao) return;
-            const activeScreen = document.querySelector(".screen.active")?.id;
-            if (activeScreen === "screen-lobby") return;
-            try {
-              const mv = await window.hb.myView();
-              if (mv?.data) {
-                enqueueUpdateScreen(mv.data);
-              }
-            } catch (e) {}
-          }, 3500);
+          setInterval(syncActiveViewNow, 3500);
 
           const existingView = await window.hb.myView();
           if (existingView?.data && existingView.data.phase && existingView.data.phase !== "lobby") {
