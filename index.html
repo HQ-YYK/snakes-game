@@ -106,7 +106,7 @@
       border-radius: 22px;
       padding: 20px 14px 18px;
       cursor: pointer;
-      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
       position: relative;
       display: flex;
       flex-direction: column;
@@ -114,13 +114,11 @@
       box-shadow: 0 6px 0 #cbb082;
     }
 
-    .tier-item:hover { transform: translateY(-4px); }
-
     .tier-item.selected {
-      transform: translateY(-6px) scale(1.02);
+      transform: translateY(-5px) scale(1.02);
       border-color: #d35400;
       background: linear-gradient(180deg, #fffdf5 0%, #ffeaa7 100%);
-      box-shadow: 0 8px 0 #b84700, 0 14px 28px rgba(211, 84, 0, 0.28);
+      box-shadow: 0 8px 0 #b84700, 0 14px 28px rgba(211, 84, 0, 0.25);
     }
 
     .tier-check {
@@ -189,12 +187,11 @@
       background: linear-gradient(180deg, var(--gold-1) 0%, var(--gold-2) 100%);
       border: 3.5px solid var(--wood-dark);
       border-radius: 99px;
-      box-shadow: 0 7px 0 var(--wood-dark), 0 12px 24px rgba(243, 156, 18, 0.45);
+      box-shadow: 0 7px 0 var(--wood-dark), 0 12px 24px rgba(243, 156, 18, 0.4);
       cursor: pointer;
-      transition: transform 0.12s, filter 0.15s;
+      transition: transform 0.1s;
       letter-spacing: 1px;
     }
-    .match-cta:hover:not(:disabled) { filter: brightness(1.05); }
     .match-cta:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 3px 0 var(--wood-dark); }
     .match-cta:disabled { opacity: 0.6; cursor: not-allowed; }
 
@@ -225,8 +222,8 @@
 
     .radar-wrap {
       position: relative;
-      width: 150px;
-      height: 150px;
+      width: 140px;
+      height: 140px;
       margin: 8px auto 20px;
       display: flex;
       align-items: center;
@@ -239,18 +236,18 @@
       border-radius: 50%;
       border: 3px solid rgba(255, 209, 102, 0.65);
       animation: radarPulse 2s ease-out infinite;
+      will-change: transform, opacity;
     }
-    .radar-ring:nth-child(2) { animation-delay: 0.7s; }
-    .radar-ring:nth-child(3) { animation-delay: 1.4s; }
+    .radar-ring:nth-child(2) { animation-delay: 1s; }
 
     @keyframes radarPulse {
-      0% { transform: scale(0.55); opacity: 0.95; }
+      0% { transform: scale(0.55); opacity: 0.9; }
       100% { transform: scale(1.25); opacity: 0; }
     }
 
     .radar-core {
-      width: 86px;
-      height: 86px;
+      width: 84px;
+      height: 84px;
       border-radius: 50%;
       background: linear-gradient(135deg, #ffd166, #f39c12);
       border: 4px solid #fff;
@@ -260,7 +257,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 25px rgba(255, 209, 102, 0.75);
       z-index: 2;
     }
 
@@ -315,16 +311,15 @@
     }
 
     .board-shell.shake-heavy {
-      animation: boardShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      animation: boardShake 0.4s ease-out both;
     }
 
     @keyframes boardShake {
-      0%, 100% { transform: translate(0, 0) rotate(0deg); }
-      15% { transform: translate(-8px, 5px) rotate(-1.2deg); }
-      30% { transform: translate(8px, -5px) rotate(1.2deg); }
-      45% { transform: translate(-6px, -4px) rotate(-0.8deg); }
-      60% { transform: translate(6px, 4px) rotate(0.8deg); }
-      75% { transform: translate(-3px, 2px) rotate(-0.4deg); }
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      20% { transform: translate3d(-7px, 4px, 0); }
+      40% { transform: translate3d(7px, -4px, 0); }
+      60% { transform: translate3d(-5px, -3px, 0); }
+      80% { transform: translate3d(5px, 3px, 0); }
     }
 
     .board-inner {
@@ -373,12 +368,6 @@
       padding: 1px 3px;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
       z-index: 3;
-      animation: gentleFloat 2.4s ease-in-out infinite;
-    }
-
-    @keyframes gentleFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-2px); }
     }
 
     @media (max-width: 500px) {
@@ -401,9 +390,10 @@
       height: 7.4%;
       border-radius: 50%;
       transform: translate(-50%, -50%) scale(1);
-      transition: left 0.28s cubic-bezier(0.25, 0.8, 0.25, 1), top 0.28s cubic-bezier(0.25, 0.8, 0.25, 1), transform 0.22s ease;
+      transition: left 0.22s ease-out, top 0.22s ease-out, transform 0.16s ease-out;
+      will-change: left, top, transform;
       border: 3px solid #fff;
-      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.42), inset 0 2px 5px rgba(255, 255, 255, 0.65);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.65);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -414,16 +404,16 @@
       z-index: 20;
       pointer-events: none;
     }
-    .pawn.hop { transform: translate(-50%, -82%) scale(1.28); }
+    .pawn.hop { transform: translate(-50%, -78%) scale(1.22); }
     .pawn.p1 { background: radial-gradient(circle at 30% 30%, #58d68d, #1e8449); }
     .pawn.p2 { background: radial-gradient(circle at 30% 30%, #f5b041, #d35400); }
-    .pawn.frozen { filter: grayscale(0.45); border-color: #ff4757; box-shadow: 0 0 14px #ff4757; }
+    .pawn.frozen { filter: grayscale(0.45); border-color: #ff4757; }
 
+    /* 移除耗费GPU的backdrop-filter，改用轻量半透明遮罩 */
     .dice-spotlight {
       position: absolute;
       inset: 0;
-      background: rgba(45, 28, 12, 0.36);
-      backdrop-filter: blur(2px);
+      background: rgba(38, 22, 8, 0.48);
       display: none;
       flex-direction: column;
       align-items: center;
@@ -435,37 +425,36 @@
     .dice-spotlight.active { display: flex; }
 
     .big-dice {
-      width: 112px;
-      height: 112px;
+      width: 104px;
+      height: 104px;
       background: linear-gradient(145deg, #ffffff, #f3e4c8);
       border: 5px solid var(--wood-dark);
-      border-radius: 26px;
-      box-shadow: 0 10px 0 var(--wood-dark), 0 18px 35px rgba(0,0,0,0.45);
+      border-radius: 24px;
+      box-shadow: 0 8px 0 var(--wood-dark), 0 14px 28px rgba(0,0,0,0.45);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 68px;
+      font-size: 62px;
       color: #d63031;
+      will-change: transform;
     }
-    .big-dice.spin { animation: bigDiceSpin 0.16s infinite alternate; }
+    .big-dice.spin { animation: bigDiceSpin 0.14s infinite alternate; }
     .big-dice.six-glow {
       border-color: #f1c40f;
-      box-shadow: 0 0 32px #ffd32a, 0 10px 0 var(--wood-dark);
-      transform: scale(1.12);
+      transform: scale(1.1);
     }
     @keyframes bigDiceSpin {
-      0% { transform: rotate(-16deg) scale(0.95); }
-      100% { transform: rotate(16deg) scale(1.12); }
+      0% { transform: rotate(-14deg) scale(0.95); }
+      100% { transform: rotate(14deg) scale(1.08); }
     }
     .big-dice-label {
       background: var(--wood-dark);
       color: #ffd166;
       padding: 6px 18px;
       border-radius: 99px;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 900;
       border: 2px solid #ffd166;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
     }
 
     #fx-canvas {
@@ -481,19 +470,19 @@
       position: absolute;
       left: 50%;
       top: 46%;
-      transform: translate(-50%, -50%) scale(0.5);
-      background: rgba(74, 42, 14, 0.94);
+      transform: translate(-50%, -50%) scale(0.7);
+      background: rgba(74, 42, 14, 0.95);
       color: #fff;
-      padding: 12px 24px;
+      padding: 11px 22px;
       border-radius: 99px;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 900;
       border: 3px solid #ffd166;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.35);
       opacity: 0;
       pointer-events: none;
       z-index: 45;
-      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: opacity 0.22s ease, transform 0.22s ease;
       white-space: nowrap;
     }
     .fx-banner.bomb-style { background: linear-gradient(135deg, #c0392b, #8e1b11); border-color: #ffbe76; }
@@ -569,13 +558,11 @@
       border: 2.5px solid #cbb082;
       border-radius: 14px;
       padding: 10px 12px;
-      transition: all 0.25s;
+      transition: background 0.2s, border-color 0.2s;
     }
     .p-box.turn {
       background: #fff4ce;
       border-color: #e67e22;
-      box-shadow: 0 4px 12px rgba(230, 126, 34, 0.22);
-      transform: translateX(3px);
     }
     .p-header {
       display: flex;
@@ -591,7 +578,6 @@
       display: inline-block;
       margin-right: 6px;
       border: 2px solid #fff;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
     }
     .turn-tag {
       font-size: 11px;
@@ -632,7 +618,7 @@
       overflow: hidden;
       border: 1.5px solid var(--wood-dark);
     }
-    .split-fill { height: 100%; background: #2ecc71; transition: width 0.4s ease; }
+    .split-fill { height: 100%; background: #2ecc71; transition: width 0.35s ease; }
 
     .action-zone { display: flex; flex-direction: column; gap: 9px; }
     .log-box {
@@ -676,18 +662,13 @@
       font-weight: 900;
       cursor: pointer;
       box-shadow: 0 4px 0 var(--wood-dark);
-      transition: transform 0.1s, filter 0.15s;
+      transition: transform 0.1s;
     }
     .btn-full { width: 100%; }
-    .btn:hover:not(:disabled) { filter: brightness(1.04); }
     .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--wood-dark); }
     .btn:disabled { opacity: 0.52; cursor: not-allowed; }
     .btn-green { background: linear-gradient(180deg, #3ee082, #27ae60); color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,0.25); }
-    .btn-gold { background: linear-gradient(180deg, #ffeaa7, #f1c40f); color: #4a2c0a; animation: pulseGold 1.2s infinite alternate; }
-    @keyframes pulseGold {
-      from { box-shadow: 0 4px 0 var(--wood-dark), 0 0 6px #f1c40f; }
-      to { box-shadow: 0 4px 0 var(--wood-dark), 0 0 18px #f39c12; }
-    }
+    .btn-gold { background: linear-gradient(180deg, #ffeaa7, #f1c40f); color: #4a2c0a; }
     .btn-orange { background: linear-gradient(180deg, #f7b046, #e67e22); color: #fff; text-shadow: 0 1px 1px rgba(0,0,0,0.25); }
     .btn-red { background: linear-gradient(180deg, #ff6b6b, #d63031); color: #fff; }
     .btn-ghost { background: rgba(255,255,255,0.14); color: #ffd166; border-color: #ffd166; box-shadow: 0 4px 0 #261508; }
@@ -768,7 +749,6 @@
       <div class="radar-wrap">
         <div class="radar-ring"></div>
         <div class="radar-ring"></div>
-        <div class="radar-ring"></div>
         <div class="radar-core">🎲</div>
       </div>
       <div class="match-timer" id="match-timer-txt">预计等待 02:00</div>
@@ -793,7 +773,7 @@
           <div class="pawn p1" id="pawn-me" style="left:5%;top:95%;">我</div>
           <div class="pawn p2" id="pawn-opp" style="left:7%;top:95%;">敌</div>
 
-          <canvas id="fx-canvas" width="600" height="600"></canvas>
+          <canvas id="fx-canvas" width="400" height="400"></canvas>
 
           <div class="dice-spotlight" id="dice-spotlight">
             <div class="big-dice" id="big-dice">🎲</div>
@@ -881,24 +861,26 @@
     let boardSig = "";
     let soundOn = true;
     let audioCtx = null;
+    let lastSoundAt = 0;
     let busy = false;
     let inHongbao = false;
-    let currentUser = { username: "我" };
     let hongbaoUnit = "";
     let waitCountdownTimer = null;
     let oppTurnTimer = null;
-    let heartbeatTimer = null;
     let joinedTimestamp = null;
     let lastPosMe = 1;
     let lastPosOpp = 1;
+    let lastRenderedSig = "";
+    let renderChain = Promise.resolve();
     let localSim = null;
 
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
     function switchScreen(screenId) {
-      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
-      const target = document.getElementById(screenId);
-      if (target) target.classList.add("active");
+      document.querySelectorAll(".screen").forEach((s) => {
+        if (s.id === screenId) s.classList.add("active");
+        else s.classList.remove("active");
+      });
     }
 
     function selectDiff(diffKey) {
@@ -912,84 +894,53 @@
       }
     }
 
+    // 清脆低占用 WebAudio 音效引擎（带防重叠限流，彻底消除爆音与杂音）
     function playSound(type) {
       if (!soundOn) return;
+      const nowPerf = performance.now();
+      if (type === "dice_tick" && nowPerf - lastSoundAt < 75) return;
+      lastSoundAt = nowPerf;
+
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === "suspended") audioCtx.resume();
-        const now = audioCtx.currentTime;
+        const t = audioCtx.currentTime;
+
+        const tone = (freq, endFreq, dur, wave = "sine", vol = 0.14, delay = 0) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, t + delay);
+          if (endFreq !== freq) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t + delay + dur);
+          }
+          gain.gain.setValueAtTime(0.001, t + delay);
+          gain.gain.linearRampToValueAtTime(vol, t + delay + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + delay + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t + delay);
+          osc.stop(t + delay + dur + 0.01);
+        };
 
         if (type === "dice_tick") {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(520 + Math.random() * 260, now);
-          gain.gain.setValueAtTime(0.22, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.055);
-          osc.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(now); osc.stop(now + 0.055);
+          tone(680, 520, 0.045, "sine", 0.09);
         } else if (type === "dice_done") {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(587, now);
-          osc.frequency.setValueAtTime(880, now + 0.08);
-          gain.gain.setValueAtTime(0.26, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
-          osc.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(now); osc.stop(now + 0.22);
+          tone(587, 880, 0.14, "triangle", 0.16);
         } else if (type === "bonus_six") {
-          [659, 880, 1174].forEach((f, idx) => {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = "triangle";
-            osc.frequency.setValueAtTime(f, now + idx * 0.08);
-            gain.gain.setValueAtTime(0.28, now + idx * 0.08);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.08 + 0.24);
-            osc.connect(gain); gain.connect(audioCtx.destination);
-            osc.start(now + idx * 0.08); osc.stop(now + idx * 0.08 + 0.24);
-          });
+          tone(659, 659, 0.12, "triangle", 0.15, 0);
+          tone(880, 880, 0.12, "triangle", 0.15, 0.07);
+          tone(1174, 1174, 0.2, "triangle", 0.17, 0.14);
         } else if (type === "hop") {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(380, now);
-          osc.frequency.exponentialRampToValueAtTime(640, now + 0.12);
-          gain.gain.setValueAtTime(0.2, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
-          osc.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(now); osc.stop(now + 0.12);
+          tone(420, 620, 0.09, "sine", 0.11);
         } else if (type === "ladder" || type === "reward") {
-          [523, 659, 784, 1046].forEach((f, idx) => {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = "triangle";
-            osc.frequency.setValueAtTime(f, now + idx * 0.07);
-            gain.gain.setValueAtTime(0.22, now + idx * 0.07);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.07 + 0.18);
-            osc.connect(gain); gain.connect(audioCtx.destination);
-            osc.start(now + idx * 0.07); osc.stop(now + idx * 0.07 + 0.18);
-          });
+          tone(523, 523, 0.1, "triangle", 0.14, 0);
+          tone(659, 659, 0.1, "triangle", 0.14, 0.06);
+          tone(784, 784, 0.16, "triangle", 0.16, 0.12);
         } else if (type === "snake" || type === "mud") {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(360, now);
-          osc.frequency.exponentialRampToValueAtTime(95, now + 0.45);
-          gain.gain.setValueAtTime(0.22, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
-          osc.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(now); osc.stop(now + 0.45);
+          tone(380, 140, 0.28, "triangle", 0.14);
         } else if (type === "bomb") {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(140, now);
-          osc.frequency.exponentialRampToValueAtTime(36, now + 0.55);
-          gain.gain.setValueAtTime(0.35, now);
-          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.55);
-          osc.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(now); osc.stop(now + 0.55);
+          tone(160, 48, 0.35, "triangle", 0.22);
         }
       } catch (e) {}
     }
@@ -1017,24 +968,24 @@
       }
 
       const paletteMap = {
-        bomb: ["#ff3838", "#ff9f1a", "#fff200", "#2f3542", "#ff6b6b"],
-        reward: ["#ffd32a", "#fffa65", "#32ff7e", "#7efff5", "#ffffff"],
-        bonus: ["#ffd32a", "#ff9f1a", "#fff200", "#ffffff", "#ffdd59"],
-        mud: ["#8c7ae6", "#9c88ff", "#718093", "#487eb0"]
+        bomb: ["#ff3838", "#ff9f1a", "#fff200"],
+        reward: ["#ffd32a", "#32ff7e", "#7efff5"],
+        bonus: ["#ffd32a", "#ff9f1a", "#ffffff"],
+        mud: ["#8c7ae6", "#9c88ff", "#718093"]
       };
       const colors = paletteMap[mode] || paletteMap.reward;
 
-      for (let i = 0; i < 42; i++) {
-        const angle = (Math.PI * 2 * i) / 42 + (Math.random() - 0.5) * 0.3;
-        const speed = 3 + Math.random() * 8;
+      for (let i = 0; i < 24; i++) {
+        const angle = (Math.PI * 2 * i) / 24;
+        const speed = 2.5 + Math.random() * 5;
         particles.push({
           x: cx, y: cy,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          size: 5 + Math.random() * 7,
-          color: colors[Math.floor(Math.random() * colors.length)],
+          size: 4 + Math.random() * 4,
+          color: colors[i % colors.length],
           alpha: 1,
-          decay: 0.02 + Math.random() * 0.018
+          decay: 0.032
         });
       }
       if (!fxAnimId) renderParticles();
@@ -1043,17 +994,16 @@
     function renderParticles() {
       fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
       particles.forEach((p) => {
-        p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.alpha -= p.decay;
+        p.x += p.vx; p.y += p.vy; p.vy += 0.16; p.alpha -= p.decay;
         if (p.alpha > 0) {
-          fxCtx.save();
           fxCtx.globalAlpha = p.alpha;
           fxCtx.fillStyle = p.color;
           fxCtx.beginPath();
           fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
           fxCtx.fill();
-          fxCtx.restore();
         }
       });
+      fxCtx.globalAlpha = 1;
       particles = particles.filter((p) => p.alpha > 0);
       if (particles.length > 0) {
         fxAnimId = requestAnimationFrame(renderParticles);
@@ -1069,7 +1019,7 @@
       el.textContent = text;
       void el.offsetWidth;
       el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2000);
+      setTimeout(() => el.classList.remove("show"), 1650);
     }
 
     async function showDiceSpotlight(actorName, finalVal, willBonusRoll = false) {
@@ -1083,10 +1033,10 @@
       bigDice.classList.add("spin");
       label.textContent = `${actorName} 正在掷骰子...`;
 
-      for (let i = 0; i < 7; i++) {
-        bigDice.textContent = DICE_ICONS[Math.floor(Math.random() * 6) + 1];
+      for (let i = 0; i < 5; i++) {
+        bigDice.textContent = DICE_ICONS[(i % 6) + 1];
         playSound("dice_tick");
-        await sleep(80);
+        await sleep(75);
       }
 
       bigDice.classList.remove("spin");
@@ -1097,11 +1047,11 @@
         bigDice.classList.add("six-glow");
         label.textContent = `🔥 ${actorName} 掷出 6 点！奖励连投一次！`;
         playSound("bonus_six");
-        await sleep(850);
+        await sleep(600);
       } else {
         label.textContent = `${actorName} 掷出了 ${finalVal} 点！`;
         playSound("dice_done");
-        await sleep(550);
+        await sleep(380);
       }
       spot.classList.remove("active");
     }
@@ -1115,89 +1065,73 @@
       return { x: (col + 0.5) * 10, y: (row + 0.5) * 10 };
     }
 
-    async function movePawnStepByStep(pawnEl, fromCell, toCell, offsetX, diceVal, actorName, isMyAction, lastEvent) {
-      if (fromCell === toCell && !lastEvent) {
-        const pt = cellCenter(toCell);
-        pawnEl.style.left = `${pt.x + offsetX}%`;
-        pawnEl.style.top = `${pt.y}%`;
-        return;
-      }
+    // 严格按照真实轨迹跳跃（fromCell -> landedPos -> finalPos），彻底解决乱跳与卡顿
+    async function movePawnAccurate(pawnEl, fromCell, landedCell, finalCell, offsetX, actorName, isMyAction, lastEvent) {
+      const start = Math.max(1, Math.min(100, fromCell));
+      const landed = Math.max(1, Math.min(100, landedCell));
+      const end = Math.max(1, Math.min(100, finalCell));
 
-      if (diceVal && diceVal >= 1 && diceVal <= 6) {
-        const rawTarget = fromCell + diceVal;
-        const bounced = currentBoard?.exact100 && rawTarget > 100;
-        let landed = rawTarget;
-        if (rawTarget >= 100) {
-          landed = bounced ? (100 - (rawTarget - 100)) : 100;
-        }
+      if (start !== landed) {
+        const stepDir = landed > start ? 1 : -1;
+        const totalSteps = Math.min(12, Math.abs(landed - start));
+        const jumpInterval = totalSteps > 6 ? 110 : 170;
 
-        for (let c = fromCell + 1; c <= Math.min(100, rawTarget); c++) {
-          const pt = cellCenter(c);
-          pawnEl.classList.add("hop");
-          pawnEl.style.left = `${pt.x + offsetX}%`;
-          pawnEl.style.top = `${pt.y}%`;
-          playSound("hop");
-          await sleep(260);
-          pawnEl.classList.remove("hop");
-        }
-        if (bounced) {
-          showBanner(`↩️ 困难模式精确冲线！超出点数向后反弹！`, "mud-style");
-          for (let c = 99; c >= landed; c--) {
+        if (Math.abs(landed - start) <= 12) {
+          for (let c = start + stepDir; stepDir > 0 ? c <= landed : c >= landed; c += stepDir) {
             const pt = cellCenter(c);
             pawnEl.classList.add("hop");
             pawnEl.style.left = `${pt.x + offsetX}%`;
             pawnEl.style.top = `${pt.y}%`;
             playSound("hop");
-            await sleep(240);
+            await sleep(jumpInterval);
             pawnEl.classList.remove("hop");
           }
+        } else {
+          const pt = cellCenter(landed);
+          pawnEl.style.left = `${pt.x + offsetX}%`;
+          pawnEl.style.top = `${pt.y}%`;
+          playSound("hop");
+          await sleep(220);
         }
-
-        await sleep(420);
-
-        if (lastEvent === "bomb") {
-          playSound("bomb");
-          triggerParticles(landed, "bomb");
-          showBanner(`💥 踩中隐藏炸弹(-25分)！原地停赛 2 局！`, "bomb-style");
-          await sleep(550);
-        } else if (landed !== toCell) {
-          if (toCell > landed) {
-            playSound("ladder");
-            triggerParticles(landed, "reward");
-            showBanner(`🪜 顺梯爬升至第 ${toCell} 格 (+25分)！`, "reward-style");
-          } else {
-            playSound("snake");
-            showBanner(`🐍 哎呀！被小蛇吞回第 ${toCell} 格 (-15分)`, "bomb-style");
-          }
-          await sleep(300);
-          const finalPt = cellCenter(toCell);
-          pawnEl.style.left = `${finalPt.x + offsetX}%`;
-          pawnEl.style.top = `${finalPt.y}%`;
-          await sleep(400);
-        } else if (lastEvent === "chest") {
-          playSound("reward");
-          triggerParticles(landed, "reward");
-          showBanner("🎁 开启神秘宝箱！积分 +30！", "reward-style");
-          await sleep(420);
-        } else if (lastEvent === "mud") {
-          playSound("mud");
-          triggerParticles(landed, "mud");
-          showBanner("🌀 踩中泥潭陷阱！下回合暂停 1 局！", "mud-style");
-          await sleep(420);
-        }
-
-        if (lastEvent === "extra" && toCell < 100) {
-          triggerParticles(toCell, "bonus");
-          playSound("bonus_six");
-          showBanner(isMyAction ? "🔥 掷出 6 点！获得连续投掷一次！" : `🔥 ${actorName} 掷出 6 点，获得连投！`, "bonus-style");
-          await sleep(600);
-        }
-        return;
       }
 
-      const pt = cellCenter(toCell);
-      pawnEl.style.left = `${pt.x + offsetX}%`;
-      pawnEl.style.top = `${pt.y}%`;
+      if (lastEvent === "bounce") {
+        showBanner("↩️ 困难模式精确冲线！超出点数向后反弹！", "mud-style");
+      } else if (lastEvent === "bomb") {
+        playSound("bomb");
+        triggerParticles(landed, "bomb");
+        showBanner("💥 踩中隐藏炸弹(-25分)！原地停赛 2 局！", "bomb-style");
+      } else if (landed !== end) {
+        await sleep(180);
+        if (end > landed) {
+          playSound("ladder");
+          triggerParticles(landed, "reward");
+          showBanner(`🪜 顺梯爬升至第 ${end} 格 (+25分)！`, "reward-style");
+        } else {
+          playSound("snake");
+          showBanner(`🐍 哎呀！被小蛇吞回第 ${end} 格 (-15分)`, "bomb-style");
+        }
+        const finalPt = cellCenter(end);
+        pawnEl.style.left = `${finalPt.x + offsetX}%`;
+        pawnEl.style.top = `${finalPt.y}%`;
+        await sleep(260);
+      } else if (lastEvent === "chest") {
+        playSound("reward");
+        triggerParticles(end, "reward");
+        showBanner("🎁 开启神秘宝箱！积分 +30！", "reward-style");
+      } else if (lastEvent === "mud") {
+        playSound("mud");
+        triggerParticles(end, "mud");
+        showBanner("🌀 踩中泥潭陷阱！下回合暂停 1 局！", "mud-style");
+      } else if (lastEvent === "extra" && end < 100) {
+        playSound("bonus_six");
+        triggerParticles(end, "bonus");
+        showBanner(isMyAction ? "🔥 掷出 6 点！获得连续投掷一次！" : `🔥 ${actorName} 掷出 6 点，获得连投！`, "bonus-style");
+      }
+
+      const finalPt = cellCenter(end);
+      pawnEl.style.left = `${finalPt.x + offsetX}%`;
+      pawnEl.style.top = `${finalPt.y}%`;
     }
 
     function buildBoard(cfg) {
@@ -1240,7 +1174,6 @@
       const svg = document.getElementById("svg-layer");
       let shapes = "";
 
-      // 绘制精致木质短梯（柔和圆角、清晰横档）
       Object.entries(cfg.ladders || {}).forEach(([from, to]) => {
         const p1 = cellCenter(Number(from)), p2 = cellCenter(Number(to));
         const x1 = p1.x * 10, y1 = p1.y * 10, x2 = p2.x * 10, y2 = p2.y * 10;
@@ -1261,7 +1194,6 @@
         }
       });
 
-      // 绘制优雅曲线萌蛇
       const cutePalettes = [
         { body: "#ff7eb3", belly: "#ffe3ef" },
         { body: "#70d6ff", belly: "#e0f7ff" },
@@ -1285,17 +1217,11 @@
         shapes += `<path d="${pathD}" fill="none" stroke="#4a3520" stroke-width="20" stroke-linecap="round" opacity="0.22"/>`;
         shapes += `<path d="${pathD}" fill="none" stroke="${pal.body}" stroke-width="16" stroke-linecap="round"/>`;
         shapes += `<path d="${pathD}" fill="none" stroke="${pal.belly}" stroke-width="6" stroke-dasharray="9,13" stroke-linecap="round"/>`;
-
-        shapes += `<path d="M ${x1} ${y1+13} L ${x1} ${y1+24} M ${x1} ${y1+24} L ${x1-4.5} ${y1+30} M ${x1} ${y1+24} L ${x1+4.5} ${y1+30}" stroke="#ff4d6d" stroke-width="2.8" stroke-linecap="round" fill="none"/>`;
         shapes += `<circle cx="${x1}" cy="${y1}" r="18" fill="${pal.body}" stroke="#4a3520" stroke-width="2.2"/>`;
-        shapes += `<ellipse cx="${x1-10}" cy="${y1+4.5}" rx="4" ry="2.5" fill="#ff8fa3" opacity="0.85"/>`;
-        shapes += `<ellipse cx="${x1+10}" cy="${y1+4.5}" rx="4" ry="2.5" fill="#ff8fa3" opacity="0.85"/>`;
         shapes += `<circle cx="${x1-6.5}" cy="${y1-3.5}" r="5.5" fill="#fff" stroke="#4a3520" stroke-width="1.4"/>`;
         shapes += `<circle cx="${x1+6.5}" cy="${y1-3.5}" r="5.5" fill="#fff" stroke="#4a3520" stroke-width="1.4"/>`;
         shapes += `<circle cx="${x1-5.5}" cy="${y1-3.5}" r="2.8" fill="#2b2d42"/>`;
         shapes += `<circle cx="${x1+7.5}" cy="${y1-3.5}" r="2.8" fill="#2b2d42"/>`;
-        shapes += `<circle cx="${x1-7}" cy="${y1-5}" r="1.2" fill="#fff"/>`;
-        shapes += `<circle cx="${x1+6}" cy="${y1-5}" r="1.2" fill="#fff"/>`;
       });
 
       svg.innerHTML = shapes;
@@ -1360,7 +1286,25 @@
       oppTurnTimer = setInterval(updateBtn, 1000);
     }
 
-    async function updateScreen(data) {
+    // 串行渲染入口：去重 + 排队执行，彻底消除多轮询并发动画卡顿与音效重叠
+    function enqueueUpdateScreen(data) {
+      if (!data) return renderChain;
+      const sig = JSON.stringify({
+        p: data.phase,
+        s: data.seq,
+        t: data.isMyTurn,
+        mp: data.me?.pos,
+        op: data.opp?.pos,
+        w: data.waitLeftSec
+      });
+      if (sig === lastRenderedSig) return renderChain;
+      lastRenderedSig = sig;
+
+      renderChain = renderChain.then(() => applyScreenUpdate(data)).catch(() => {});
+      return renderChain;
+    }
+
+    async function applyScreenUpdate(data) {
       if (!data || data.phase === "lobby") {
         stopTimers();
         switchScreen("screen-lobby");
@@ -1426,8 +1370,12 @@
       const oppGotExtraRoll = opp.lastEvent === "extra" && !isMyTurn && phase === "playing";
 
       if (me.pos !== lastPosMe || me.lastEvent === "bomb") {
-        await showDiceSpotlight(me.username, me.lastDice, meGotExtraRoll);
-        await movePawnStepByStep(pawnMe, lastPosMe, me.pos, same ? -1.6 : 0, me.lastDice, me.username, true, me.lastEvent);
+        if (me.lastDice >= 1 && me.lastDice <= 6) {
+          await showDiceSpotlight(me.username, me.lastDice, meGotExtraRoll);
+        }
+        const startC = me.fromPos || lastPosMe;
+        const landedC = me.landedPos || me.pos;
+        await movePawnAccurate(pawnMe, startC, landedC, me.pos, same ? -1.6 : 0, me.username, true, me.lastEvent);
         lastPosMe = me.pos;
       } else {
         const pt = cellCenter(me.pos);
@@ -1436,8 +1384,12 @@
       }
 
       if (opp.pos !== lastPosOpp || opp.lastEvent === "bomb") {
-        await showDiceSpotlight(opp.username, opp.lastDice, oppGotExtraRoll);
-        await movePawnStepByStep(pawnOpp, lastPosOpp, opp.pos, same ? 1.6 : 0, opp.lastDice, opp.username, false, opp.lastEvent);
+        if (opp.lastDice >= 1 && opp.lastDice <= 6) {
+          await showDiceSpotlight(opp.username, opp.lastDice, oppGotExtraRoll);
+        }
+        const startC = opp.fromPos || lastPosOpp;
+        const landedC = opp.landedPos || opp.pos;
+        await movePawnAccurate(pawnOpp, startC, landedC, opp.pos, same ? 1.6 : 0, opp.username, false, opp.lastEvent);
         lastPosOpp = opp.pos;
       } else {
         const pt = cellCenter(opp.pos);
@@ -1474,7 +1426,6 @@
       }
     }
 
-    // 本地独立预览生成器（同样遵循美学分区不打结）
     function initLocalSim(diffKey) {
       const multMap = { easy: 0.6, normal: 1.0, hard: 1.5 };
       const exact100 = diffKey === "hard";
@@ -1528,14 +1479,16 @@
       for (let i = 0; i < cfg.bo; i++) { const c = pick(15, 96); if (c) bombs.push(c); }
 
       boardSig = "";
+      lastRenderedSig = "";
       localSim = {
+        seq: 1,
         difficulty: diffKey,
         diffLabel: DIFF_NAMES[diffKey],
         pool: Math.round(500 * multMap[diffKey]),
         turn: 0,
         board: { difficulty: diffKey, diffLabel: DIFF_NAMES[diffKey], exact100, ladders, snakes, chests, muds, bombs, explodedBombs: [] },
-        me: { username: "我", pos: 1, score: 20, skipTurns: 0, lastDice: null, lastEvent: null },
-        opp: { username: "聪明小机器人", isAi: true, pos: 1, score: 20, skipTurns: 0, lastDice: null, lastEvent: null },
+        me: { username: "我", pos: 1, fromPos: 1, landedPos: 1, score: 20, skipTurns: 0, lastDice: null, lastEvent: null },
+        opp: { username: "聪明小机器人", isAi: true, pos: 1, fromPos: 1, landedPos: 1, score: 20, skipTurns: 0, lastDice: null, lastEvent: null },
         lastLog: `匹配成功！【${DIFF_NAMES[diffKey]}】地图已生成，请你先掷骰子！`
       };
       lastPosMe = 1;
@@ -1544,12 +1497,15 @@
 
     function stepLocalActor(actor) {
       const b = localSim.board;
+      const start = actor.pos;
       const d = Math.floor(Math.random() * 6) + 1;
+      actor.fromPos = start;
       actor.lastDice = d;
       actor.lastEvent = "move";
-      let raw = actor.pos + d;
+      let raw = start + d;
       let next = raw >= 100 ? (b.exact100 && raw > 100 ? 100 - (raw - 100) : 100) : raw;
-      actor.score += Math.abs(next - actor.pos) * 2;
+      actor.landedPos = next;
+      actor.score += Math.abs(next - start) * 2;
       actor.pos = next;
       let text = `${actor.username} 掷出 ${d} 点前进至 ${next} 格`;
       if (next === 100) { actor.score += 50; actor.lastEvent = "win"; return { text: text + "，率先冲线！", extra: false }; }
@@ -1577,11 +1533,13 @@
     }
 
     function pushLocalView() {
+      localSim.seq += 1;
       const total = localSim.me.score + localSim.opp.score;
       const ratio = Math.round((localSim.me.score / total) * 100);
       const finished = localSim.me.pos === 100 || localSim.opp.pos === 100;
-      return updateScreen({
+      return enqueueUpdateScreen({
         phase: finished ? "finished" : "playing",
+        seq: localSim.seq,
         difficulty: localSim.difficulty,
         diffLabel: localSim.diffLabel,
         pool: localSim.pool,
@@ -1596,6 +1554,7 @@
     async function runLocalTurn(cmd) {
       if (cmd === "cancel") {
         localSim = null;
+        lastRenderedSig = "";
         switchScreen("screen-lobby");
         return;
       }
@@ -1603,7 +1562,7 @@
         switchScreen("screen-matching");
         document.getElementById("match-tier-label").textContent = `${DIFF_NAMES[selectedDiff]} · 同段位匹配中`;
         document.getElementById("match-timer-txt").textContent = "正在匹配对手...";
-        await sleep(700);
+        await sleep(500);
         initLocalSim(selectedDiff);
         await pushLocalView();
         return;
@@ -1623,7 +1582,7 @@
         await pushLocalView();
 
         while (localSim.turn === 1 && localSim.me.pos < 100 && localSim.opp.pos < 100) {
-          await sleep(550);
+          await sleep(400);
           const r2 = stepLocalActor(localSim.opp);
           localSim.lastLog = r2.text;
           if (!r2.extra && localSim.opp.pos < 100) localSim.turn = 0;
@@ -1643,6 +1602,7 @@
     function backToLobbyLocal() {
       if (!inHongbao) {
         localSim = null;
+        lastRenderedSig = "";
         switchScreen("screen-lobby");
       }
     }
@@ -1657,7 +1617,7 @@
       const lobbyBtn = document.getElementById("btn-lobby-match");
       if (lobbyBtn) lobbyBtn.disabled = true;
 
-      const unlockTimer = setTimeout(() => { busy = false; }, 4500);
+      const unlockTimer = setTimeout(() => { busy = false; }, 4000);
 
       try {
         const finalCmd = cmd === "join" ? `join:${selectedDiff}` : cmd;
@@ -1681,7 +1641,7 @@
 
           const latestMyView = await window.hb.myView();
           if (latestMyView?.data) {
-            await updateScreen(latestMyView.data);
+            await enqueueUpdateScreen(latestMyView.data);
           }
         } else {
           await runLocalTurn(finalCmd);
@@ -1708,35 +1668,33 @@
         inHongbao = true;
         connPill.textContent = "已连接红包站";
         if (info?.user?.username) {
-          currentUser = info.user;
           document.getElementById("lobby-sub").textContent = `欢迎 ${info.user.username}！请选择段位后点击「开始匹配」`;
         }
         if (info?.hongbao?.unit) {
           hongbaoUnit = info.hongbao.unit;
         }
 
-        window.hb.on("myView", async (mv) => {
+        window.hb.on("myView", (mv) => {
           if (mv?.data && !busy) {
-            await updateScreen(mv.data);
+            enqueueUpdateScreen(mv.data);
           }
         });
 
-        heartbeatTimer = setInterval(async () => {
+        setInterval(async () => {
           if (busy || !inHongbao) return;
+          const activeScreen = document.querySelector(".screen.active")?.id;
+          if (activeScreen === "screen-lobby") return;
           try {
             const mv = await window.hb.myView();
             if (mv?.data) {
-              const p = mv.data.phase;
-              if (p === "waiting" || p === "timeout_ask" || mv.data.isMyTurn || p === "finished" || p === "all_ended") {
-                await updateScreen(mv.data);
-              }
+              enqueueUpdateScreen(mv.data);
             }
           } catch (e) {}
-        }, 3000);
+        }, 3500);
 
         const existingView = await window.hb.myView();
         if (existingView?.data && existingView.data.phase && existingView.data.phase !== "lobby") {
-          await updateScreen(existingView.data);
+          await enqueueUpdateScreen(existingView.data);
         }
       } catch (e) {
         inHongbao = false;
